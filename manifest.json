@@ -1,7 +1,7 @@
 {
   "name": "Çıkmış Soru Bankası",
   "short_name": "Soru Bankası",
-  "description": "Diş Hekimliği 3. Sınıf Çıkmış Soru Bankası Çalışma Uygulaması",
+  "description": "Diş Hekimliği 3. Sınıf Çıkmış Soru Bankası",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#08090C",

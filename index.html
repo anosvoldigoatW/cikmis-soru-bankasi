@@ -12,180 +12,401 @@
   <style>
     :root {
       --bg: #08090C;
-      --surface: #141416;
-      --surface-2: #1C1C20;
-      --glass: rgba(20, 20, 22, 0.78);
-      --border: #292929;
-      --border-soft: rgba(234, 230, 222, 0.1);
+      --surface: #121317;
+      --surface-2: #1A1B20;
+      --surface-3: #22242B;
+      --glass: rgba(14, 15, 19, 0.78);
+      --border: rgba(234, 230, 222, 0.09);
+      --border-strong: rgba(234, 230, 222, 0.16);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
       --text: #EAE6DE;
-      --text-dim: #9E9B94;
-      --text-muted: #6C6A65;
+      --text-dim: #9A978F;
+      --text-muted: #5F5D58;
       --accent: #E1DFD0;
-      --ok: #52B788;
-      --ok-bg: rgba(82, 183, 136, 0.12);
-      --err: #E07A5F;
-      --err-bg: rgba(224, 122, 95, 0.12);
+      --accent-ink: #08090C;
+      --ok: #5EC28E;
+      --ok-bg: rgba(94, 194, 142, 0.11);
+      --ok-bd: rgba(94, 194, 142, 0.32);
+      --err: #E67E66;
+      --err-bg: rgba(230, 126, 102, 0.11);
+      --err-bd: rgba(230, 126, 102, 0.32);
       --warn: #E9C46A;
-      --warn-bg: rgba(233, 196, 106, 0.12);
-      --radius: 14px;
+      --warn-bg: rgba(233, 196, 106, 0.11);
+      --warn-bd: rgba(233, 196, 106, 0.32);
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-sm: 10px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
       font-size: 15px;
-      line-height: 1.55;
+      line-height: 1.6;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(234, 230, 222, 0.14); border-radius: 99px; }
+
+    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 40;
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+    }
+    .hdr-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+    }
+    .status-dot.off { background: var(--warn); }
+    .status-dot.idle { background: var(--text-muted); }
+
+    .hdr-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      padding: 8px 13px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s, color 0.15s;
+      box-shadow: var(--highlight);
+    }
+    button:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.32; pointer-events: none; }
+
+    button.icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+    }
+    button.icon-btn:hover { color: var(--text); background: var(--surface-2); }
+    button.icon-btn.active { color: var(--accent); border-color: var(--border-strong); background: var(--surface-2); }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+      box-shadow: none;
+    }
+    button.primary:hover { background: #F5F3EB; border-color: #F5F3EB; }
+
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-dim);
+      box-shadow: none;
+    }
+    button.ghost:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+
+    button.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+    button.ok:hover { background: rgba(94, 194, 142, 0.18); }
+    button.err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err); }
+    button.err:hover { background: rgba(230, 126, 102, 0.18); }
+    button.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
+    button.warn:hover { background: rgba(233, 196, 106, 0.18); }
+
+    select, input[type="text"], input[type="password"], input[type="url"], input[type="number"], textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); background: #0B0C10; }
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239A978F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 32px;
+    }
+
+    svg.ic { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Container */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 16px calc(92px + var(--safe-b));
+    }
+
+    /* Progress Banner */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+      box-shadow: var(--highlight);
+    }
+    .progress-bar { height: 4px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    /* Compact Filter Strip */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-select {
+      flex: 1 1 160px;
+      min-width: 140px;
+      background-color: var(--surface);
+      border-radius: 12px;
+      padding: 9px 32px 9px 12px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1.4 1 180px;
+      min-width: 150px;
+    }
+    .search-wrap svg.ic {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      padding-left: 34px;
+      background: var(--surface);
+      border-radius: 12px;
+    }
+    .filter-trigger {
+      height: 39px;
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 0 13px;
+      white-space: nowrap;
+    }
+    .filter-badge {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      display: none;
+    }
+    .filter-badge.show { display: inline-block; }
+
+    /* Active Filter Chips */
+    .chips-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      font-size: 12px;
+      color: var(--text-dim);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip.active { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+    .chip-clear {
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+    .chip-clear:hover { color: var(--text); }
+
+    /* Main Question Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--highlight), 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+    .session-track {
+      height: 2px;
+      background: rgba(234, 230, 222, 0.05);
+      width: 100%;
+    }
+    .session-fill {
+      height: 100%;
+      background: var(--accent);
+      opacity: 0.7;
+      transition: width 0.25s ease;
+    }
+    .card-body { padding: 22px 24px 20px; }
+
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
-    .brand small { color: var(--text-dim); font-weight: 400; font-size: 12px; }
-    .hdr-actions { display: flex; align-items: center; gap: 8px; }
-
-    button, select, input, textarea {
-      font: inherit;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      outline: none;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s;
-    }
-    button { cursor: pointer; padding: 8px 13px; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
-    button:hover { background: var(--surface-2); border-color: #3E3E44; }
-    button:active { transform: scale(0.98); }
-    button.primary { background: var(--accent); color: #08090C; border-color: var(--accent); font-weight: 600; }
-    button.primary:hover { background: #F4F2EA; }
-    button.ok { border-color: rgba(82,183,136,0.45); color: var(--ok); background: var(--ok-bg); }
-    button.err { border-color: rgba(224,122,95,0.45); color: var(--err); background: var(--err-bg); }
-    button.warn { border-color: rgba(233,196,106,0.45); color: var(--warn); background: var(--warn-bg); }
-    button.ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
-    button.ghost:hover { background: var(--surface-2); color: var(--text); }
-    button:disabled { opacity: 0.4; pointer-events: none; }
-
-    select, input[type="text"], input[type="password"], input[type="url"], textarea {
-      padding: 8px 11px;
-      font-size: 13.5px;
-      width: 100%;
-    }
-    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
-
-    .container { max-width: 920px; margin: 0 auto; padding: 14px 16px 80px; }
-
-    .filters {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .filter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-    }
-    .filter-bar {
-      display: flex;
+      margin-bottom: 18px;
       flex-wrap: wrap;
+    }
+    .card-meta {
+      display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-soft);
-      font-size: 13px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
       color: var(--text-dim);
     }
-    .toggles { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 13px; }
-    .toggle-lbl input { width: auto; accent-color: var(--accent); }
-
-    .progress-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
-      display: none;
+    .pill-course {
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
-    .progress-bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .badge {
+    .sep { color: var(--text-muted); }
+    .tag {
       font-size: 11.5px;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 99px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text-dim);
     }
-    .badge.kesin { color: var(--ok); border-color: rgba(82,183,136,0.35); background: var(--ok-bg); }
-    .badge.olasi { color: var(--warn); border-color: rgba(233,196,106,0.35); background: var(--warn-bg); }
-    .badge.repeat { color: var(--accent); border-color: rgba(225,223,208,0.35); }
-    .badge.type { font-weight: 600; color: var(--text); }
+    .tag.kesin { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
+    .tag.olasi { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
+    .tag.repeat { color: var(--accent); border-color: var(--border-strong); }
 
+    .card-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .counter-btn {
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dim);
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 4px 8px;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+    .counter-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+
+    /* Question Typography */
     .q-text {
-      font-size: 16px;
-      line-height: 1.65;
+      font-size: 16.5px;
+      line-height: 1.7;
+      letter-spacing: -0.005em;
       white-space: pre-wrap;
-      margin-bottom: 16px;
       color: var(--text);
+      margin-bottom: 20px;
     }
 
-    .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    /* Options */
+    .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
     .opt-btn {
       width: 100%;
       text-align: left;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      display: flex;
+      justify-content: flex-start;
       align-items: flex-start;
-      gap: 10px;
+      padding: 13px 15px;
+      border-radius: var(--r-md);
+      background: rgba(255, 255, 255, 0.018);
+      border: 1px solid var(--border);
+      gap: 12px;
       font-size: 14.5px;
-      line-height: 1.5;
+      font-weight: 400;
+      line-height: 1.55;
+      box-shadow: none;
     }
-    .opt-btn:hover { background: var(--surface-2); }
+    .opt-btn:hover { background: rgba(255, 255, 255, 0.045); border-color: var(--border-strong); }
     .opt-key {
       flex-shrink: 0;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
       background: var(--surface-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -193,72 +414,137 @@
       font-weight: 600;
       color: var(--text-dim);
       margin-top: 1px;
+      transition: all 0.15s;
     }
-    .opt-btn.selected { border-color: var(--accent); background: rgba(225,223,208,0.08); }
-    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); }
-    .opt-btn.correct .opt-key { background: var(--ok); color: #08090C; border-color: var(--ok); }
-    .opt-btn.wrong { border-color: var(--err); background: var(--err-bg); }
-    .opt-btn.wrong .opt-key { background: var(--err); color: #08090C; border-color: var(--err); }
+    .opt-btn.selected { border-color: var(--accent); background: rgba(225, 223, 208, 0.07); }
+    .opt-btn.selected .opt-key { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .opt-btn.correct { border-color: var(--ok-bd); background: var(--ok-bg); }
+    .opt-btn.correct .opt-key { background: var(--ok); color: var(--accent-ink); border-color: var(--ok); }
+    .opt-btn.wrong { border-color: var(--err-bd); background: var(--err-bg); }
+    .opt-btn.wrong .opt-key { background: var(--err); color: var(--accent-ink); border-color: var(--err); }
 
-    .answer-box {
-      display: none;
-      background: #0D0E12;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 10px;
-      padding: 13px 15px;
-      margin-top: 12px;
-      font-size: 14px;
-      white-space: pre-wrap;
-    }
-    .answer-box.open { display: block; }
-    .answer-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 4px; display: block; }
-
-    .links-row {
+    /* Reveal & Note Row */
+    .mid-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-soft);
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Answer Drawer */
+    .answer-box {
+      display: none;
+      margin-top: 16px;
+      background: #0C0D11;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 16px;
+    }
+    .answer-box.open { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+    .ans-section + .ans-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .ans-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .ans-val {
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    /* Note Area */
+    .note-area { display: none; margin-top: 14px; }
+    .note-area.open { display: block; animation: fadeIn 0.18s ease; }
+    .note-area textarea { min-height: 76px; resize: vertical; margin-bottom: 8px; }
+
+    /* Card Footer (PDF links) */
+    .card-footer {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.015);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .pdf-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: var(--accent);
+      color: var(--text);
       text-decoration: none;
-      font-size: 13px;
-      padding: 6px 10px;
+      font-size: 12.5px;
+      padding: 5px 10px;
       border-radius: 9px;
       background: var(--surface-2);
       border: 1px solid var(--border);
+      transition: border-color 0.15s, background 0.15s;
+      max-width: 100%;
     }
-    .pdf-link:hover { border-color: var(--accent); }
+    .pdf-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; }
+    .pdf-link:hover { border-color: var(--accent); background: var(--surface-3); }
+    .pdf-link.subtle { color: var(--text-dim); background: transparent; }
 
-    .study-actions {
+    /* Sticky Bottom Study Dock */
+    .dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + var(--safe-b));
+    }
+    .dock-inner {
+      max-width: 820px;
+      margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-soft);
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .rate-group, .nav-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .dock-rates {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+    .dock-rates button { flex: 1; max-width: 136px; height: 40px; border-radius: 12px; }
+    .dock-nav { width: 42px; height: 40px; padding: 0; border-radius: 12px; }
 
-    .note-area { margin-top: 12px; display: none; }
-    .note-area.open { display: block; }
-    .note-area textarea { min-height: 68px; resize: vertical; margin-bottom: 6px; }
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-dim);
+    }
+    .empty-state h3 { color: var(--text); font-size: 16px; margin-bottom: 6px; font-weight: 600; }
+    .empty-state p { font-size: 13.5px; max-width: 360px; margin: 0 auto 18px; }
 
+    /* Modal & Drawer */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       z-index: 60;
       display: none;
       align-items: center;
@@ -268,60 +554,138 @@
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
       width: 100%;
-      max-width: 560px;
-      max-height: 88vh;
+      max-width: 540px;
+      max-height: 86vh;
       overflow-y: auto;
-      padding: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
-    .modal h2 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12.5px; color: var(--text-dim); margin-bottom: 4px; }
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-hdr h2 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; font-weight: 500; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border-soft); text-align: left; }
-    th { color: var(--text-dim); font-weight: 500; }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Stats */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .stat-lbl { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--text-muted); font-weight: 500; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(74px + var(--safe-b));
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(8px);
       background: var(--accent);
-      color: #08090C;
-      padding: 9px 16px;
+      color: var(--accent-ink);
+      padding: 8px 16px;
       border-radius: 99px;
       font-size: 13px;
       font-weight: 600;
       z-index: 80;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .kbd-hint { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 8px; }
+    .kbd-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 14px;
+    }
+    .kbd-hint kbd {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
     @media (max-width: 640px) {
       .kbd-hint { display: none; }
-      header { padding: 8px 12px; }
-      .card { padding: 14px; }
+      .card-body { padding: 18px 16px 16px; }
+      .card-footer { padding: 11px 16px; }
+      .q-text { font-size: 15.5px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .pdf-link span { max-width: 210px; }
+      .dock-rates button span.lbl-full { display: none; }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">
-    <span>🦷 Soru Bankası</span>
-    <small id="hdrStatus">Yükleniyor...</small>
-  </div>
-  <div class="hdr-actions">
-    <button id="btnSyncQueue" class="warn" style="display:none" title="Bekleyen kayıtları gönder">↑ <span id="queueCount">0</span></button>
-    <button id="btnStats" title="İstatistikler">📊</button>
-    <button id="btnSettings" title="Ayarlar">⚙️</button>
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px;color:var(--accent)">
+          <path d="M7.5 4.5C5.2 4.5 3.5 6.4 3.5 9c0 3.5 1.5 6.8 2.7 10.3.6 1.8 1.6 2.7 2.6 2.7 1.1 0 1.7-1.1 2.2-3 .4-1.5.7-2.4 1-2.4s.6.9 1 2.4c.5 1.9 1.1 3 2.2 3 1 0 2-.9 2.6-2.7C19 15.8 20.5 12.5 20.5 9c0-2.6-1.7-4.5-4-4.5-1.7 0-3 .8-4.5 1.7-1.5-.9-2.8-1.7-4.5-1.7z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Çıkmış Soru Bankası</div>
+        <div class="brand-sub"><span id="statusDot" class="status-dot idle"></span><span id="hdrStatus">Hazırlanıyor...</span></div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button id="btnSyncQueue" class="warn" style="display:none;height:36px;padding:0 11px;border-radius:11px;" title="Bekleyen kayıtları gönder">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        <span id="queueCount">0</span>
+      </button>
+      <button id="btnStats" class="icon-btn" title="İstatistikler">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      </button>
+      <button id="btnSettings" class="icon-btn" title="Ayarlar">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -329,63 +693,138 @@
   <div id="progressWrap" class="progress-wrap">
     <div style="display:flex;justify-content:space-between;font-size:13px;">
       <span id="progressLabel">Veriler indiriliyor...</span>
-      <span id="progressPct">0%</span>
+      <span id="progressPct" style="font-variant-numeric:tabular-nums;color:var(--text-dim);">0%</span>
     </div>
     <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
   </div>
 
-  <div class="filters">
-    <div class="filter-grid">
-      <select id="fDers"><option value="">Tüm Dersler</option></select>
-      <select id="fKonu"><option value="">Tüm Konu PDF'leri</option></select>
-      <select id="fEslesme">
-        <option value="">Eşleşme: Tümü</option>
-        <option value="matched">Konu Eşleşmiş (Kesin+Olası)</option>
-        <option value="kesin">Sadece Kesin</option>
-        <option value="olasi">Sadece Olası</option>
-        <option value="yok">Konusuz (Yok)</option>
-      </select>
-      <select id="fTur">
-        <option value="">Tür: Tümü</option>
-        <option value="Test">Test</option>
-        <option value="Klasik">Klasik</option>
-      </select>
-      <select id="fDurum">
-        <option value="">Durum: Tümü</option>
-        <option value="unsolved">Çözülmemiş</option>
-        <option value="due">Bugün Tekrarı Gelen</option>
-        <option value="wrong">Yanlış Yaptıklarım</option>
-        <option value="fav">Favoriler ★</option>
-        <option value="repeat">Tekrar Edenler (2+)</option>
-      </select>
+  <!-- Compact Toolbar -->
+  <div class="toolbar">
+    <select id="fDers" class="toolbar-select"><option value="">Tüm Dersler</option></select>
+    <div class="search-wrap">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" id="fSearch" placeholder="Soru, konu veya ID ara..." />
     </div>
-    <div class="filter-bar">
-      <div class="toggles">
-        <label class="toggle-lbl"><input type="checkbox" id="fUnique" checked /> Tekrarları tekilleştir</label>
-        <label class="toggle-lbl"><input type="checkbox" id="fShuffle" /> Karıştır</label>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span id="matchCounter">0 soru</span>
-        <button id="btnAnki" class="ghost" style="padding:4px 8px;font-size:12px;" title="Filtrelenen soruları Anki TSV olarak indir">Anki .tsv ↓</button>
-      </div>
-    </div>
+    <button id="btnOpenFilters" class="filter-trigger">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
+      <span>Filtrele</span>
+      <span id="filterBadge" class="filter-badge">0</span>
+    </button>
   </div>
 
+  <!-- Active Filter Chips & Result Count -->
+  <div class="chips-row">
+    <div class="chips" id="activeChips"></div>
+    <span id="matchCounter" style="font-size:12.5px;color:var(--text-dim);font-variant-numeric:tabular-nums;">0 soru</span>
+  </div>
+
+  <!-- Question Card -->
   <div id="cardArea" class="card">
-    <div style="text-align:center;padding:36px 12px;color:var(--text-dim);">
-      Başlamak için sağ üstten <b>⚙️ Ayarlar</b>'a girip Apps Script URL ve Token bilgini kaydet.
+    <div class="empty-state">
+      <h3>Bağlantı Bekleniyor</h3>
+      <p>Sağ üstteki Ayarlar simgesinden Apps Script URL'ini ve API Token şifreni girerek 14.048 soruyu cihazına indir.</p>
+      <button class="primary" onclick="openSettings()">Ayarları Aç</button>
     </div>
   </div>
 
   <div class="kbd-hint">
-    Kısayollar: <b>1-5</b> Şık seç · <b>Space</b> Cevabı aç · <b>← / →</b> Önceki / Sonraki · <b>K</b> Bildim · <b>Y</b> Bilemedim · <b>T</b> Tekrar · <b>F</b> Favori
+    <kbd>1</kbd>–<kbd>5</kbd> Şık &nbsp;·&nbsp; <kbd>Space</kbd> Cevap &nbsp;·&nbsp; <kbd>←</kbd><kbd>→</kbd> Gezin &nbsp;·&nbsp; <kbd>K</kbd> Bildim &nbsp;·&nbsp; <kbd>Y</kbd> Bilemedim &nbsp;·&nbsp; <kbd>T</kbd> Tekrar &nbsp;·&nbsp; <kbd>F</kbd> Favori
   </div>
 </div>
 
+<!-- Sticky Bottom Study Dock -->
+<div class="dock" id="studyDock" style="display:none;">
+  <div class="dock-inner">
+    <button id="dockPrev" class="dock-nav" title="Önceki (←)">
+      <svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="dock-rates">
+      <button class="ok" id="dockOk" title="Bildim (K)">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        <span>Bildim</span>
+      </button>
+      <button class="err" id="dockErr" title="Bilemedim (Y)">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span>Bilemedim</span>
+      </button>
+      <button class="warn" id="dockRep" title="Tekrar Et (T)">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Tekrar</span>
+      </button>
+    </div>
+    <button id="dockNext" class="dock-nav" title="Sonraki (→)">
+      <svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Filters Modal -->
+<div id="modalFilters" class="modal-bg">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2>Filtreler</h2>
+      <button class="icon-btn" onclick="closeModal('modalFilters')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="field">
+      <label>Konu PDF'i</label>
+      <select id="fKonu"><option value="">Tüm Konu PDF'leri</option></select>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Eşleşme Durumu</label>
+        <select id="fEslesme">
+          <option value="">Tümü</option>
+          <option value="matched">Eşleşmiş (Kesin+Olası)</option>
+          <option value="kesin">Sadece Kesin</option>
+          <option value="olasi">Sadece Olası</option>
+          <option value="yok">Konusuz (Yok)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Soru Türü</label>
+        <select id="fTur">
+          <option value="">Tümü</option>
+          <option value="Test">Test</option>
+          <option value="Klasik">Klasik</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Çalışma Durumu</label>
+      <select id="fDurum">
+        <option value="">Tümü</option>
+        <option value="unsolved">Çözülmemiş</option>
+        <option value="due">Bugün Tekrarı Gelen</option>
+        <option value="wrong">Yanlış Yaptıklarım</option>
+        <option value="fav">Favoriler</option>
+        <option value="repeat">Tekrar Edenler (2+ kez)</option>
+      </select>
+    </div>
+    <div class="switch-row">
+      <span>Tekrar eden soruları tekilleştir</span>
+      <input type="checkbox" id="fUnique" checked />
+    </div>
+    <div class="switch-row">
+      <span>Soruları karıştır</span>
+      <input type="checkbox" id="fShuffle" />
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;">
+        <button id="btnResetFilters" class="ghost">Sıfırla</button>
+        <button id="btnAnki" title="Filtrelenen soruları Anki TSV olarak indir">Anki .tsv ↓</button>
+      </div>
+      <button class="primary" onclick="closeModal('modalFilters')">Uygula</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
 <div id="modalSettings" class="modal-bg">
   <div class="modal">
-    <h2>Ayarlar <button class="ghost" onclick="closeModal('modalSettings')">✕</button></h2>
+    <div class="modal-hdr">
+      <h2>Ayarlar</h2>
+      <button class="icon-btn" onclick="closeModal('modalSettings')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
     <div class="field">
       <label>Apps Script Web Uygulaması URL'i (<code>.../exec</code>)</label>
       <input type="url" id="inpUrl" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -394,19 +833,38 @@
       <label>API Token (<code>API_TOKEN</code>)</label>
       <input type="password" id="inpToken" placeholder="Komut Dosyası Özellikleri'ndeki şifren" />
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
       <button class="primary" id="btnSaveConfig">Kaydet ve Eşitle</button>
-      <button id="btnForceSync">Tüm Bankayı Yeniden İndir</button>
-      <button class="err" id="btnClearCache">Önbelleği Temizle</button>
+      <button id="btnForceSync">Tüm Bankayı Yenile</button>
+      <button class="err" id="btnClearCache">Önbelleği Sil</button>
     </div>
-    <p id="cacheInfo" style="margin-top:12px;font-size:12px;color:var(--text-dim);"></p>
+    <p id="cacheInfo" style="margin-top:14px;font-size:12px;color:var(--text-muted);"></p>
   </div>
 </div>
 
+<!-- Stats Modal -->
 <div id="modalStats" class="modal-bg">
   <div class="modal">
-    <h2>Banka & Çalışma Özeti <button class="ghost" onclick="closeModal('modalStats')">✕</button></h2>
-    <div id="statsBody" style="font-size:13.5px;color:var(--text-dim);">Veri yok.</div>
+    <div class="modal-hdr">
+      <h2>Banka & Çalışma Özeti</h2>
+      <button class="icon-btn" onclick="closeModal('modalStats')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="statsBody" style="font-size:13.5px;color:var(--text-dim);">Henüz veri yok.</div>
+  </div>
+</div>
+
+<!-- Jump Modal -->
+<div id="modalJump" class="modal-bg">
+  <div class="modal" style="max-width:340px;">
+    <div class="modal-hdr">
+      <h2>Soruya Git</h2>
+      <button class="icon-btn" onclick="closeModal('modalJump')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="field">
+      <label id="jumpLabel">Soru numarası</label>
+      <input type="number" id="inpJump" min="1" placeholder="Örn: 45" />
+    </div>
+    <button class="primary" id="btnDoJump" style="width:100%;">Git</button>
   </div>
 </div>
 
@@ -475,7 +933,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2100);
 }
 function getConfig() {
   return {
@@ -503,9 +961,9 @@ function setProgress(show, label = '', pct = 0) {
 
 async function syncAll(forceFull = false) {
   const { url } = getConfig();
-  if (!url) { openModal('modalSettings'); return; }
+  if (!url) { openSettings(); return; }
   try {
-    setProgress(true, 'Sunucu sürümü kontrol ediliyor...', 5);
+    setProgress(true, 'Sunucu sürümü kontrol ediliyor...', 6);
     const metaRes = await fetch(buildUrl({ action: 'meta' }));
     const meta = await metaRes.json();
     if (!meta.ok) throw new Error(meta.error || 'Meta yanıtı başarısız (token kontrol et)');
@@ -520,7 +978,7 @@ async function syncAll(forceFull = false) {
       let offset = 0, allRows = [];
       while (true) {
         const pct = 10 + (offset / Math.max(1, total)) * 75;
-        setProgress(true, `Sorular indiriliyor (${offset.toLocaleString('tr-TR')} / ${total.toLocaleString('tr-TR')})...`, pct);
+        setProgress(true, `Sorular indiriliyor (${offset.toLocaleString('tr-TR')} / ${total.toLocaleString('tr-TR')})`, pct);
         const r = await fetch(buildUrl({ action: 'questions', offset, limit }));
         const data = await r.json();
         if (!data.ok) throw new Error(data.error || 'Soru çekme hatası');
@@ -534,7 +992,7 @@ async function syncAll(forceFull = false) {
       state.rows = cachedRows;
     }
 
-    setProgress(true, 'Çalışma geçmişi eşitleniyor...', 90);
+    setProgress(true, 'Çalışma geçmişi eşitleniyor...', 92);
     await flushQueue(true);
     const hRes = await fetch(buildUrl({ action: 'history' }));
     const hData = await hRes.json();
@@ -553,7 +1011,7 @@ async function syncAll(forceFull = false) {
     populateDers();
     applyFilters();
     updateHeader();
-    toast(`Eşitlendi · ${state.rows.length.toLocaleString('tr-TR')} soru hazır`);
+    toast(`${state.rows.length.toLocaleString('tr-TR')} soru hazır`);
   } catch (err) {
     setProgress(false);
     toast('Hata: ' + err.message);
@@ -580,7 +1038,7 @@ async function flushQueue(silent = false) {
       if (!silent) toast(`${batch.length} kayıt Sheet'e işlendi`);
     }
   } catch (e) {
-    if (!silent) toast('Çevrimdışı: kayıtlar kuyrukta bekliyor');
+    if (!silent) toast('Çevrimdışı: kayıtlar kuyrukta');
   }
 }
 
@@ -592,7 +1050,17 @@ function updateQueueBadge() {
 
 function updateHeader() {
   const n = state.rows.length;
-  $('hdrStatus').textContent = n ? `${n.toLocaleString('tr-TR')} soru${navigator.onLine ? '' : ' · Çevrimdışı'}` : 'Bağlı değil';
+  const dot = $('statusDot');
+  if (!n) {
+    dot.className = 'status-dot idle';
+    $('hdrStatus').textContent = 'Bağlı değil';
+  } else if (!navigator.onLine) {
+    dot.className = 'status-dot off';
+    $('hdrStatus').textContent = `${n.toLocaleString('tr-TR')} soru · Çevrimdışı`;
+  } else {
+    dot.className = 'status-dot';
+    $('hdrStatus').textContent = `${n.toLocaleString('tr-TR')} soru`;
+  }
   if (state.meta?.lastSync) {
     $('cacheInfo').textContent = `Son eşitleme: ${new Date(state.meta.lastSync).toLocaleString('tr-TR')} · Sürüm: ${state.meta.version || '-'}`;
   }
@@ -619,6 +1087,55 @@ function populateKonu() {
   const prev = sel.value;
   sel.innerHTML = '<option value="">Tüm Konu PDF\'leri</option>' + konuSet.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
   if (konuSet.includes(prev)) sel.value = prev;
+}
+
+function updateChips() {
+  const chips = [];
+  const konu = $('fKonu').value;
+  const esl = $('fEslesme').value;
+  const tur = $('fTur').value;
+  const durum = $('fDurum').value;
+  const unique = $('fUnique').checked;
+  const shuffle = $('fShuffle').checked;
+
+  let advCount = 0;
+  if (konu) { chips.push(konu); advCount++; }
+  if (esl) {
+    const map = { matched: 'Eşleşmiş', kesin: 'Kesin', olasi: 'Olası', yok: 'Konusuz' };
+    chips.push(map[esl] || esl);
+    advCount++;
+  }
+  if (tur) { chips.push(tur); advCount++; }
+  if (durum) {
+    const map = { unsolved: 'Çözülmemiş', due: 'Bugün Tekrar', wrong: 'Yanlışlarım', fav: 'Favoriler', repeat: 'Tekrar Edenler' };
+    chips.push(map[durum] || durum);
+    advCount++;
+  }
+  if (shuffle) { chips.push('Karışık'); advCount++; }
+  if (!unique) { chips.push('Tüm kopyalar'); advCount++; }
+
+  const badge = $('filterBadge');
+  badge.textContent = advCount;
+  badge.classList.toggle('show', advCount > 0);
+
+  const el = $('activeChips');
+  if (!chips.length) {
+    el.innerHTML = `<span class="chip">${unique ? 'Tekilleştirilmiş' : 'Tümü'}</span>`;
+  } else {
+    el.innerHTML = chips.map((c) => `<span class="chip active">${esc(c)}</span>`).join('') +
+      `<span class="chip-clear" id="inlineClear">Temizle</span>`;
+    $('inlineClear').onclick = resetFilters;
+  }
+}
+
+function resetFilters() {
+  $('fKonu').value = '';
+  $('fEslesme').value = '';
+  $('fTur').value = '';
+  $('fDurum').value = '';
+  $('fUnique').checked = true;
+  $('fShuffle').checked = false;
+  applyFilters();
 }
 
 function applyFilters() {
@@ -677,6 +1194,7 @@ function applyFilters() {
   state.filtered = list;
   state.idx = 0;
   $('matchCounter').textContent = `${list.length.toLocaleString('tr-TR')} soru`;
+  updateChips();
   renderCard();
 }
 
@@ -710,10 +1228,31 @@ function extractCorrectLetter(r) {
 
 function renderCard() {
   const area = $('cardArea');
-  if (!state.filtered.length) {
-    area.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--text-dim);">Bu filtrelere uyan soru bulunamadı.</div>`;
+  const dock = $('studyDock');
+
+  if (!state.rows.length) {
+    dock.style.display = 'none';
+    area.innerHTML = `
+      <div class="empty-state">
+        <h3>Bağlantı Bekleniyor</h3>
+        <p>Sağ üstteki Ayarlar simgesinden Apps Script URL'ini ve API Token şifreni girerek 14.048 soruyu cihazına indir.</p>
+        <button class="primary" onclick="openSettings()">Ayarları Aç</button>
+      </div>`;
     return;
   }
+
+  if (!state.filtered.length) {
+    dock.style.display = 'none';
+    area.innerHTML = `
+      <div class="empty-state">
+        <h3>Eşleşen Soru Yok</h3>
+        <p>Seçtiğin filtre veya arama kriterlerine uyan soru bulunamadı.</p>
+        <button onclick="resetFilters()">Filtreleri Sıfırla</button>
+      </div>`;
+    return;
+  }
+
+  dock.style.display = 'block';
   const r = state.filtered[state.idx];
   state.revealed = false;
   state.selectedOpt = null;
@@ -727,92 +1266,102 @@ function renderCard() {
   const repeatN = Number(r[C.grupSayi]) || 1;
   const prefix = state.meta?.drive_url?.prefix || 'https://drive.google.com/file/d/';
   const suffix = state.meta?.drive_url?.suffix || '/view';
+  const pct = ((state.idx + 1) / state.filtered.length) * 100;
 
-  let answerParts = [];
-  if (r[C.cevapPdf]) answerParts.push(`📘 Konu PDF Cevabı:\n${r[C.cevapPdf]}`);
-  if (r[C.cevap] && r[C.cevap] !== r[C.cevapPdf]) answerParts.push(`✅ Cevap (Şık): ${r[C.cevap]}`);
-  if (r[C.isaretli]) answerParts.push(`🖍️ Kaynakta İşaretli / Not:\n${r[C.isaretli]}`);
-  if (r[C.aciklama]) answerParts.push(`💡 Açıklama:\n${r[C.aciklama]}`);
-  if (r[C.not]) answerParts.push(`📝 Not:\n${r[C.not]}`);
-  const answerText = answerParts.length ? answerParts.join('\n\n') : 'Bu soru için kayıtlı cevap/not bulunmuyor.';
+  const sections = [];
+  if (r[C.cevapPdf]) sections.push({ lbl: 'Konu PDF Cevabı', val: r[C.cevapPdf] });
+  if (r[C.cevap] && r[C.cevap] !== r[C.cevapPdf]) sections.push({ lbl: 'Cevap (Şık)', val: r[C.cevap] });
+  if (r[C.isaretli]) sections.push({ lbl: 'Kaynakta İşaretli / Not', val: r[C.isaretli] });
+  if (r[C.aciklama]) sections.push({ lbl: 'Açıklama', val: r[C.aciklama] });
+  if (r[C.not]) sections.push({ lbl: 'Ek Not', val: r[C.not] });
+
+  const ansHtml = sections.length
+    ? sections.map((s) => `<div class="ans-section"><div class="ans-lbl">${esc(s.lbl)}</div><div class="ans-val">${esc(s.val)}</div></div>`).join('')
+    : `<div class="ans-section"><div class="ans-val" style="color:var(--text-dim);">Bu soru için kayıtlı cevap veya not bulunmuyor.</div></div>`;
 
   area.innerHTML = `
-    <div class="meta-row">
-      <div class="badges">
-        <span class="badge type">${esc(r[C.ders])}</span>
-        <span class="badge">${esc(r[C.id])}</span>
-        <span class="badge">${esc(r[C.tur] || (isTest ? 'Test' : 'Klasik'))}</span>
-        ${r[C.yil] ? `<span class="badge">${esc(r[C.yil])} ${esc(r[C.sinav] || '')}</span>` : ''}
-        <span class="badge ${eslCls}">Eşleşme: ${esc(r[C.eslesme] || 'yok')}</span>
-        ${repeatN > 1 ? `<span class="badge repeat">↻ ${repeatN}× çıkmış</span>` : ''}
-        ${h.dogru_sayisi || h.yanlis_sayisi ? `<span class="badge">✓${h.dogru_sayisi || 0} · ✕${h.yanlis_sayisi || 0}</span>` : ''}
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="ghost" id="btnFav" style="padding:4px 8px;font-size:16px;color:${h.favori ? 'var(--warn)' : 'var(--text-muted)'}" title="Favori (F)">${h.favori ? '★' : '☆'}</button>
-        <span style="font-size:12.5px;color:var(--text-dim);font-variant-numeric:tabular-nums;">${state.idx + 1} / ${state.filtered.length}</span>
-      </div>
-    </div>
-
-    <div class="q-text">${esc(r[C.soru])}</div>
-
-    ${isTest ? `
-      <div class="options" id="optList">
-        ${opts.map((o) => `
-          <button class="opt-btn" data-key="${o.key}">
-            <span class="opt-key">${o.key}</span>
-            <span>${esc(o.val)}</span>
+    <div class="session-track"><div class="session-fill" style="width:${pct}%"></div></div>
+    <div class="card-body">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="pill-course">${esc(r[C.ders])}</span>
+          <span class="sep">·</span>
+          <span>${esc(r[C.id])}</span>
+          ${r[C.yil] ? `<span class="sep">·</span><span>${esc(r[C.yil])} ${esc(r[C.sinav] || '')}</span>` : ''}
+          ${esl !== 'yok' ? `<span class="tag ${eslCls}">${esc(r[C.eslesme])}</span>` : ''}
+          ${repeatN > 1 ? `<span class="tag repeat">${repeatN}×</span>` : ''}
+          ${(h.dogru_sayisi || h.yanlis_sayisi) ? `<span class="tag">${h.dogru_sayisi || 0}D · ${h.yanlis_sayisi || 0}Y</span>` : ''}
+        </div>
+        <div class="card-right">
+          <button class="icon-btn" id="btnFav" title="Favori (F)" style="width:32px;height:32px;color:${h.favori ? 'var(--warn)' : 'var(--text-muted)'}">
+            <svg class="ic" viewBox="0 0 24 24" style="${h.favori ? 'fill:var(--warn);stroke:var(--warn);' : ''}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </button>
-        `).join('')}
+          <button class="counter-btn" id="btnJump" title="Soruya git">${state.idx + 1} / ${state.filtered.length}</button>
+        </div>
       </div>
-    ` : (r[C.siklar] ? `<div class="q-text" style="font-size:14px;color:var(--text-dim);">${esc(r[C.siklar])}</div>` : '')}
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button id="btnReveal" class="primary">${isTest ? 'Cevabı Kontrol Et' : 'Cevabı / Notu Göster'}</button>
-      <button id="btnToggleNote" class="ghost">📝 Kişisel Not${h.kisisel_not ? ' •' : ''}</button>
+      <div class="q-text">${esc(r[C.soru])}</div>
+
+      ${isTest ? `
+        <div class="options" id="optList">
+          ${opts.map((o) => `
+            <button class="opt-btn" data-key="${o.key}">
+              <span class="opt-key">${o.key}</span>
+              <span>${esc(o.val)}</span>
+            </button>
+          `).join('')}
+        </div>
+      ` : (r[C.siklar] ? `<div class="q-text" style="font-size:14.5px;color:var(--text-dim);">${esc(r[C.siklar])}</div>` : '')}
+
+      <div class="mid-actions">
+        <button id="btnReveal" class="primary">${isTest ? 'Cevabı Kontrol Et' : 'Cevabı Göster'}</button>
+        <button id="btnToggleNote" class="ghost">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Not${h.kisisel_not ? ' (1)' : ''}</span>
+        </button>
+      </div>
+
+      <div id="answerBox" class="answer-box">${ansHtml}</div>
+
+      <div id="noteArea" class="note-area">
+        <textarea id="txtNote" placeholder="Bu soru için kendi notunu ekle...">${esc(h.kisisel_not || '')}</textarea>
+        <button id="btnSaveNote">Notu Kaydet</button>
+      </div>
     </div>
 
-    <div id="answerBox" class="answer-box">
-      <span class="answer-label">Cevap & Kaynak Detayı ${r[C.cDurum] ? `(${esc(r[C.cDurum])})` : ''}</span>
-      <div>${esc(answerText)}</div>
-    </div>
-
-    <div id="noteArea" class="note-area">
-      <textarea id="txtNote" placeholder="Bu soru için kendi notunu yaz...">${esc(h.kisisel_not || '')}</textarea>
-      <button id="btnSaveNote" style="padding:6px 12px;font-size:12.5px;">Notu Kaydet</button>
-    </div>
-
-    <div class="links-row">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        ${r[C.konuId] ? `<a class="pdf-link" href="${prefix}${encodeURIComponent(r[C.konuId])}${suffix}" target="_blank" rel="noopener">📄 Konu PDF: ${esc(r[C.konu] || 'Aç')}${r[C.sayfa] ? ` (s.${esc(r[C.sayfa])})` : ''} ↗</a>` : (r[C.konu] ? `<span class="badge">📄 ${esc(r[C.konu])}</span>` : '')}
-        ${r[C.kId] ? `<a class="pdf-link" style="color:var(--text-dim);" href="${prefix}${encodeURIComponent(r[C.kId])}${suffix}" target="_blank" rel="noopener">🗂️ ${esc(r[C.kaynak] || 'Kaynak')}${r[C.kSayfa] ? ` s.${esc(r[C.kSayfa])}` : ''} ↗</a>` : `<span style="font-size:12px;color:var(--text-muted);">${esc(r[C.kaynak] || '')}${r[C.kSayfa] ? ` · s.${esc(r[C.kSayfa])}` : ''}</span>`}
-      </div>
-    </div>
-
-    <div class="study-actions">
-      <div class="rate-group">
-        <button class="ok" id="btnOk">✓ Bildim</button>
-        <button class="err" id="btnErr">✕ Bilemedim</button>
-        <button class="warn" id="btnRep">↻ Tekrar Et</button>
-      </div>
-      <div class="nav-group">
-        <button id="btnPrev" ${state.idx === 0 ? 'disabled' : ''}>← Önceki</button>
-        <button id="btnNext" ${state.idx >= state.filtered.length - 1 ? 'disabled' : ''}>Sonraki →</button>
-      </div>
+    <div class="card-footer">
+      ${r[C.konuId]
+        ? `<a class="pdf-link" href="${prefix}${encodeURIComponent(r[C.konuId])}${suffix}" target="_blank" rel="noopener">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span>${esc(r[C.konu] || 'Konu PDF')}${r[C.sayfa] ? ` · s.${esc(r[C.sayfa])}` : ''}</span>
+           </a>`
+        : (r[C.konu] ? `<span style="font-size:12px;color:var(--text-dim);">${esc(r[C.konu])}</span>` : `<span style="font-size:12px;color:var(--text-muted);">Konu PDF eşleşmesi yok</span>`)}
+      ${r[C.kId]
+        ? `<a class="pdf-link subtle" href="${prefix}${encodeURIComponent(r[C.kId])}${suffix}" target="_blank" rel="noopener">
+            <span>${esc(r[C.kaynak] || 'Kaynak')}${r[C.kSayfa] ? ` · s.${esc(r[C.kSayfa])}` : ''}</span>
+            <svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M7 17 17 7M7 7h10v10"/></svg>
+           </a>`
+        : `<span style="font-size:12px;color:var(--text-muted);">${esc(r[C.kaynak] || '')}${r[C.kSayfa] ? ` · s.${esc(r[C.kSayfa])}` : ''}</span>`}
     </div>
   `;
+
+  $('dockPrev').disabled = state.idx === 0;
+  $('dockNext').disabled = state.idx >= state.filtered.length - 1;
 
   area.querySelectorAll('.opt-btn').forEach((btn) => {
     btn.onclick = () => selectOption(btn.dataset.key);
   });
   $('btnReveal').onclick = revealAnswer;
-  $('btnPrev').onclick = () => move(-1);
-  $('btnNext').onclick = () => move(1);
-  $('btnOk').onclick = () => recordAttempt('bildim');
-  $('btnErr').onclick = () => recordAttempt('bilemedim');
-  $('btnRep').onclick = () => recordAttempt('tekrar');
   $('btnFav').onclick = toggleFav;
   $('btnToggleNote').onclick = () => $('noteArea').classList.toggle('open');
   $('btnSaveNote').onclick = saveNote;
+  $('btnJump').onclick = () => {
+    $('jumpLabel').textContent = `Soru numarası (1 – ${state.filtered.length})`;
+    $('inpJump').max = state.filtered.length;
+    $('inpJump').value = state.idx + 1;
+    openModal('modalJump');
+    setTimeout(() => $('inpJump').select(), 50);
+  };
 }
 
 function selectOption(key) {
@@ -836,6 +1385,7 @@ function highlightCorrect() {
 }
 
 function revealAnswer() {
+  if (!state.filtered.length) return;
   state.revealed = !state.revealed;
   $('answerBox').classList.toggle('open', state.revealed);
   if (state.revealed) highlightCorrect();
@@ -883,7 +1433,7 @@ async function recordAttempt(durum) {
     favori: !!h.favori,
     tarih: new Date().toISOString()
   });
-  toast(durum === 'bildim' ? '✓ Bildim kaydedildi' : (durum === 'bilemedim' ? '✕ Bilemedim kaydedildi' : '↻ Tekrar listesine eklendi'));
+  toast(durum === 'bildim' ? 'Bildim kaydedildi' : (durum === 'bilemedim' ? 'Bilemedim kaydedildi' : 'Tekrar listesine eklendi'));
   if (state.idx < state.filtered.length - 1) move(1);
   else renderCard();
 }
@@ -895,7 +1445,7 @@ async function toggleFav() {
   const nextFav = !h.favori;
   await enqueueHistory({
     soru_id: r[C.id],
-    durum: 'tekrar',
+    durum: '',
     secilen_sik: '',
     sure_sn: 0,
     not: h.kisisel_not || '',
@@ -903,7 +1453,7 @@ async function toggleFav() {
     tarih: new Date().toISOString()
   });
   renderCard();
-  toast(nextFav ? '★ Favorilere eklendi' : '☆ Favoriden çıkarıldı');
+  toast(nextFav ? 'Favorilere eklendi' : 'Favoriden çıkarıldı');
 }
 
 async function saveNote() {
@@ -913,14 +1463,14 @@ async function saveNote() {
   const noteVal = $('txtNote').value.trim();
   await enqueueHistory({
     soru_id: r[C.id],
-    durum: 'tekrar',
+    durum: '',
     secilen_sik: '',
     sure_sn: 0,
     not: noteVal,
     favori: !!h.favori,
     tarih: new Date().toISOString()
   });
-  toast('📝 Not kaydedildi');
+  toast('Not kaydedildi');
 }
 
 function exportAnki() {
@@ -937,7 +1487,7 @@ function exportAnki() {
   a.href = URL.createObjectURL(blob);
   a.download = `anki_${$('fDers').value || 'tum_dersler'}_${state.filtered.length}.tsv`;
   a.click();
-  toast(`${state.filtered.length} soru Anki TSV olarak indirildi`);
+  toast(`${state.filtered.length} soru indirildi`);
 }
 
 function renderStats() {
@@ -949,11 +1499,11 @@ function renderStats() {
   const favs = histVals.filter((h) => h.favori).length;
 
   let html = `
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;text-align:center;">
-      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--text);">${solved}</div><div style="font-size:11px;">Çözülen</div></div>
-      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--ok);">${totalOk}</div><div style="font-size:11px;">Doğru</div></div>
-      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--err);">${totalErr}</div><div style="font-size:11px;">Yanlış</div></div>
-      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--warn);">${favs}</div><div style="font-size:11px;">Favori</div></div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num" style="color:var(--text);">${solved}</div><div class="stat-lbl">Çözülen</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--ok);">${totalOk}</div><div class="stat-lbl">Doğru</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--err);">${totalErr}</div><div class="stat-lbl">Yanlış</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--warn);">${favs}</div><div class="stat-lbl">Favori</div></div>
     </div>
   `;
   if (state.meta?.summary?.length) {
@@ -966,16 +1516,40 @@ function renderStats() {
 
 function openModal(id) { $(id).classList.add('open'); }
 function closeModal(id) { $(id).classList.remove('open'); }
-
-$('btnSettings').onclick = () => {
+function openSettings() {
   const { url, token } = getConfig();
   $('inpUrl').value = url;
   $('inpToken').value = token;
   openModal('modalSettings');
-};
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-bg').forEach((bg) => {
+  bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+$('btnSettings').onclick = openSettings;
 $('btnStats').onclick = () => { renderStats(); openModal('modalStats'); };
+$('btnOpenFilters').onclick = () => openModal('modalFilters');
+$('btnResetFilters').onclick = resetFilters;
 $('btnSyncQueue').onclick = () => flushQueue(false);
 $('btnAnki').onclick = exportAnki;
+
+$('dockPrev').onclick = () => move(-1);
+$('dockNext').onclick = () => move(1);
+$('dockOk').onclick = () => recordAttempt('bildim');
+$('dockErr').onclick = () => recordAttempt('bilemedim');
+$('dockRep').onclick = () => recordAttempt('tekrar');
+
+$('btnDoJump').onclick = () => {
+  const v = parseInt($('inpJump').value, 10);
+  if (v >= 1 && v <= state.filtered.length) {
+    state.idx = v - 1;
+    renderCard();
+    closeModal('modalJump');
+  }
+};
+$('inpJump').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnDoJump').click(); });
 
 $('btnSaveConfig').onclick = () => {
   localStorage.setItem('api_url', $('inpUrl').value.trim());
@@ -999,7 +1573,27 @@ $('fDers').onchange = () => { populateKonu(); applyFilters(); };
 let searchTimer;
 $('fSearch').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 160); };
 
+// Swipe support on mobile
+let touchX = 0, touchY = 0;
+$('cardArea').addEventListener('touchstart', (e) => {
+  touchX = e.changedTouches[0].screenX;
+  touchY = e.changedTouches[0].screenY;
+}, { passive: true });
+$('cardArea').addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].screenX - touchX;
+  const dy = e.changedTouches[0].screenY - touchY;
+  if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0) move(1);
+    else move(-1);
+  }
+}, { passive: true });
+
+// Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open'));
+    return;
+  }
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
   if (document.querySelector('.modal-bg.open')) return;
   const k = e.key.toLowerCase();
