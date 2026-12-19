@@ -617,7 +617,7 @@ function populateKonu() {
   )].sort((a, b) => a.localeCompare(b, 'tr'));
   const sel = $('fKonu');
   const prev = sel.value;
-  sel.innerHTML = '<option value="">Tüm Konu PDF'leri</option>' + konuSet.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  sel.innerHTML = '<option value="">Tüm Konu PDF\'leri</option>' + konuSet.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
   if (konuSet.includes(prev)) sel.value = prev;
 }
 
@@ -684,8 +684,7 @@ function parseOptions(raw) {
   if (!raw || typeof raw !== 'string') return [];
   const text = raw.trim();
   if (!text) return [];
-  const regex = /(?:^|[
-|]|\s{1,})([A-Ea-e])[).:\-]\s+/g;
+  const regex = /(?:^|[\n\r|]|\s{1,})([A-Ea-e])[).:\-]\s+/g;
   const matches = [...text.matchAll(regex)];
   if (matches.length < 2) return [];
   const opts = [];
@@ -703,7 +702,7 @@ function extractCorrectLetter(r) {
   const candidates = [r[C.cevap], r[C.cevapPdf], r[C.isaretli]];
   for (const c of candidates) {
     const s = String(c || '').trim();
-    const m = s.match(/^([A-Ea-e])(?:|[).:\s]|$)/);
+    const m = s.match(/^([A-Ea-e])(?:\b|[).:\s]|$)/);
     if (m) return m[1].toUpperCase();
   }
   return null;
@@ -730,18 +729,12 @@ function renderCard() {
   const suffix = state.meta?.drive_url?.suffix || '/view';
 
   let answerParts = [];
-  if (r[C.cevapPdf]) answerParts.push(`📘 Konu PDF Cevabı:
-${r[C.cevapPdf]}`);
+  if (r[C.cevapPdf]) answerParts.push(`📘 Konu PDF Cevabı:\n${r[C.cevapPdf]}`);
   if (r[C.cevap] && r[C.cevap] !== r[C.cevapPdf]) answerParts.push(`✅ Cevap (Şık): ${r[C.cevap]}`);
-  if (r[C.isaretli]) answerParts.push(`🖍️ Kaynakta İşaretli / Not:
-${r[C.isaretli]}`);
-  if (r[C.aciklama]) answerParts.push(`💡 Açıklama:
-${r[C.aciklama]}`);
-  if (r[C.not]) answerParts.push(`📝 Not:
-${r[C.not]}`);
-  const answerText = answerParts.length ? answerParts.join('
-
-') : 'Bu soru için kayıtlı cevap/not bulunmuyor.';
+  if (r[C.isaretli]) answerParts.push(`🖍️ Kaynakta İşaretli / Not:\n${r[C.isaretli]}`);
+  if (r[C.aciklama]) answerParts.push(`💡 Açıklama:\n${r[C.aciklama]}`);
+  if (r[C.not]) answerParts.push(`📝 Not:\n${r[C.not]}`);
+  const answerText = answerParts.length ? answerParts.join('\n\n') : 'Bu soru için kayıtlı cevap/not bulunmuyor.';
 
   area.innerHTML = `
     <div class="meta-row">
@@ -932,19 +925,14 @@ async function saveNote() {
 
 function exportAnki() {
   if (!state.filtered.length) return toast('Dışa aktarılacak soru yok');
-  const clean = (s) => String(s || '').replace(/	/g, ' ').replace(/?
-/g, '<br>');
+  const clean = (s) => String(s || '').replace(/\t/g, ' ').replace(/\r?\n/g, '<br>');
   const lines = state.filtered.map((r) => {
-    const front = clean(r[C.soru] + (r[C.siklar] ? '
-
-' + r[C.siklar] : ''));
-    const back = clean([r[C.cevapPdf], r[C.cevap], r[C.isaretli], r[C.aciklama], r[C.not]].filter(Boolean).join('
-'));
+    const front = clean(r[C.soru] + (r[C.siklar] ? '\n\n' + r[C.siklar] : ''));
+    const back = clean([r[C.cevapPdf], r[C.cevap], r[C.isaretli], r[C.aciklama], r[C.not]].filter(Boolean).join('\n'));
     const tag = `${String(r[C.ders] || '').replace(/\s+/g, '_')} ${r[C.id]}`;
-    return `${front}	${back}	${tag}`;
+    return `${front}\t${back}\t${tag}`;
   });
-  const blob = new Blob([lines.join('
-')], { type: 'text/tab-separated-values;charset=utf-8' });
+  const blob = new Blob([lines.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `anki_${$('fDers').value || 'tum_dersler'}_${state.filtered.length}.tsv`;

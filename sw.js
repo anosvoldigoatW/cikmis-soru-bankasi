@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cikmis-pwa-v1';
+const CACHE_NAME = 'cikmis-pwa-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -18,12 +18,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.url.includes('script.google.com') || e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then((cached) =>
-      cached || fetch(e.request).then((res) => {
+    fetch(e.request)
+      .then((res) => {
         const copy = res.clone();
         caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
         return res;
       })
-    )
+      .catch(() => caches.match(e.request))
   );
 });
