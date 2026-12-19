@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Çıkmış Soru Bankası</title>
+  <style>
+    :root {
+      --bg: #08090C;
+      --surface: #141416;
+      --surface-2: #1C1C20;
+      --glass: rgba(20, 20, 22, 0.78);
+      --border: #292929;
+      --border-soft: rgba(234, 230, 222, 0.1);
+      --text: #EAE6DE;
+      --text-dim: #9E9B94;
+      --text-muted: #6C6A65;
+      --accent: #E1DFD0;
+      --ok: #52B788;
+      --ok-bg: rgba(82, 183, 136, 0.12);
+      --err: #E07A5F;
+      --err-bg: rgba(224, 122, 95, 0.12);
+      --warn: #E9C46A;
+      --warn-bg: rgba(233, 196, 106, 0.12);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand small { color: var(--text-dim); font-weight: 400; font-size: 12px; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    button { cursor: pointer; padding: 8px 13px; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+    button:hover { background: var(--surface-2); border-color: #3E3E44; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); color: #08090C; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { background: #F4F2EA; }
+    button.ok { border-color: rgba(82,183,136,0.45); color: var(--ok); background: var(--ok-bg); }
+    button.err { border-color: rgba(224,122,95,0.45); color: var(--err); background: var(--err-bg); }
+    button.warn { border-color: rgba(233,196,106,0.45); color: var(--warn); background: var(--warn-bg); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--text-dim); }
+    button.ghost:hover { background: var(--surface-2); color: var(--text); }
+    button:disabled { opacity: 0.4; pointer-events: none; }
+
+    select, input[type="text"], input[type="password"], input[type="url"], textarea {
+      padding: 8px 11px;
+      font-size: 13.5px;
+      width: 100%;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+    .container { max-width: 920px; margin: 0 auto; padding: 14px 16px 80px; }
+
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .toggles { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .toggle-lbl { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 13px; }
+    .toggle-lbl input { width: auto; accent-color: var(--accent); }
+
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .progress-bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .badge.kesin { color: var(--ok); border-color: rgba(82,183,136,0.35); background: var(--ok-bg); }
+    .badge.olasi { color: var(--warn); border-color: rgba(233,196,106,0.35); background: var(--warn-bg); }
+    .badge.repeat { color: var(--accent); border-color: rgba(225,223,208,0.35); }
+    .badge.type { font-weight: 600; color: var(--text); }
+
+    .q-text {
+      font-size: 16px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+    .opt-btn:hover { background: var(--surface-2); }
+    .opt-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+    .opt-btn.selected { border-color: var(--accent); background: rgba(225,223,208,0.08); }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); }
+    .opt-btn.correct .opt-key { background: var(--ok); color: #08090C; border-color: var(--ok); }
+    .opt-btn.wrong { border-color: var(--err); background: var(--err-bg); }
+    .opt-btn.wrong .opt-key { background: var(--err); color: #08090C; border-color: var(--err); }
+
+    .answer-box {
+      display: none;
+      background: #0D0E12;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .answer-box.open { display: block; }
+    .answer-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 4px; display: block; }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pdf-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .pdf-link:hover { border-color: var(--accent); }
+
+    .study-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rate-group, .nav-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .note-area { margin-top: 12px; display: none; }
+    .note-area.open { display: block; }
+    .note-area textarea { min-height: 68px; resize: vertical; margin-bottom: 6px; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal h2 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; color: var(--text-dim); margin-bottom: 4px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th { color: var(--text-dim); font-weight: 500; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #08090C;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    .kbd-hint { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 8px; }
+    @media (max-width: 640px) {
+      .kbd-hint { display: none; }
+      header { padding: 8px 12px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🦷 Soru Bankası</span>
+    <small id="hdrStatus">Yükleniyor...</small>
+  </div>
+  <div class="hdr-actions">
+    <button id="btnSyncQueue" class="warn" style="display:none" title="Bekleyen kayıtları gönder">↑ <span id="queueCount">0</span></button>
+    <button id="btnStats" title="İstatistikler">📊</button>
+    <button id="btnSettings" title="Ayarlar">⚙️</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="progressWrap" class="progress-wrap">
+    <div style="display:flex;justify-content:space-between;font-size:13px;">
+      <span id="progressLabel">Veriler indiriliyor...</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-grid">
+      <select id="fDers"><option value="">Tüm Dersler</option></select>
+      <select id="fKonu"><option value="">Tüm Konu PDF'leri</option></select>
+      <select id="fEslesme">
+        <option value="">Eşleşme: Tümü</option>
+        <option value="matched">Konu Eşleşmiş (Kesin+Olası)</option>
+        <option value="kesin">Sadece Kesin</option>
+        <option value="olasi">Sadece Olası</option>
+        <option value="yok">Konusuz (Yok)</option>
+      </select>
+      <select id="fTur">
+        <option value="">Tür: Tümü</option>
+        <option value="Test">Test</option>
+        <option value="Klasik">Klasik</option>
+      </select>
+      <select id="fDurum">
+        <option value="">Durum: Tümü</option>
+        <option value="unsolved">Çözülmemiş</option>
+        <option value="due">Bugün Tekrarı Gelen</option>
+        <option value="wrong">Yanlış Yaptıklarım</option>
+        <option value="fav">Favoriler ★</option>
+        <option value="repeat">Tekrar Edenler (2+)</option>
+      </select>
+      <input type="text" id="fSearch" placeholder="Soru, konu veya ID ara..." />
+    </div>
+    <div class="filter-bar">
+      <div class="toggles">
+        <label class="toggle-lbl"><input type="checkbox" id="fUnique" checked /> Tekrarları tekilleştir</label>
+        <label class="toggle-lbl"><input type="checkbox" id="fShuffle" /> Karıştır</label>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="matchCounter">0 soru</span>
+        <button id="btnAnki" class="ghost" style="padding:4px 8px;font-size:12px;" title="Filtrelenen soruları Anki TSV olarak indir">Anki .tsv ↓</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cardArea" class="card">
+    <div style="text-align:center;padding:36px 12px;color:var(--text-dim);">
+      Başlamak için sağ üstten <b>⚙️ Ayarlar</b>'a girip Apps Script URL ve Token bilgini kaydet.
+    </div>
+  </div>
+
+  <div class="kbd-hint">
+    Kısayollar: <b>1-5</b> Şık seç · <b>Space</b> Cevabı aç · <b>← / →</b> Önceki / Sonraki · <b>K</b> Bildim · <b>Y</b> Bilemedim · <b>T</b> Tekrar · <b>F</b> Favori
+  </div>
+</div>
+
+<div id="modalSettings" class="modal-bg">
+  <div class="modal">
+    <h2>Ayarlar <button class="ghost" onclick="closeModal('modalSettings')">✕</button></h2>
+    <div class="field">
+      <label>Apps Script Web Uygulaması URL'i (<code>.../exec</code>)</label>
+      <input type="url" id="inpUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="field">
+      <label>API Token (<code>API_TOKEN</code>)</label>
+      <input type="password" id="inpToken" placeholder="Komut Dosyası Özellikleri'ndeki şifren" />
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="primary" id="btnSaveConfig">Kaydet ve Eşitle</button>
+      <button id="btnForceSync">Tüm Bankayı Yeniden İndir</button>
+      <button class="err" id="btnClearCache">Önbelleği Temizle</button>
+    </div>
+    <p id="cacheInfo" style="margin-top:12px;font-size:12px;color:var(--text-dim);"></p>
+  </div>
+</div>
+
+<div id="modalStats" class="modal-bg">
+  <div class="modal">
+    <h2>Banka & Çalışma Özeti <button class="ghost" onclick="closeModal('modalStats')">✕</button></h2>
+    <div id="statsBody" style="font-size:13.5px;color:var(--text-dim);">Veri yok.</div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_NAME = 'CikmisBankDB', DB_VER = 1, STORE = 'kv';
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function dbGet(key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const r = tx.objectStore(STORE).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function dbSet(key, val) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function dbClear() {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+const C = {
+  id: 0, ders: 1, donem: 2, yil: 3, sinav: 4, tur: 5, soru: 6, siklar: 7,
+  konu: 8, eslesme: 9, cevap: 10, cevapPdf: 11, sayfa: 12, grup: 13,
+  grupSayi: 14, isaretli: 15, guven: 16, not: 17, kaynak: 18, klasor: 19,
+  kSayfa: 20, kId: 21, aciklama: 22, konuId: 23, cDurum: 24
+};
+
+let state = {
+  meta: null,
+  rows: [],
+  history: {},
+  pending: [],
+  filtered: [],
+  idx: 0,
+  revealed: false,
+  selectedOpt: null,
+  cardStart: Date.now()
+};
+
+const $ = (id) => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function getConfig() {
+  return {
+    url: (localStorage.getItem('api_url') || '').trim(),
+    token: (localStorage.getItem('api_token') || '').trim()
+  };
+}
+function buildUrl(params) {
+  const { url, token } = getConfig();
+  const u = new URL(url);
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  if (token) u.searchParams.set('token', token);
+  return u.toString();
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function setProgress(show, label = '', pct = 0) {
+  $('progressWrap').style.display = show ? 'block' : 'none';
+  $('progressLabel').textContent = label;
+  $('progressPct').textContent = Math.round(pct) + '%';
+  $('progressFill').style.width = Math.min(100, pct) + '%';
+}
+
+async function syncAll(forceFull = false) {
+  const { url } = getConfig();
+  if (!url) { openModal('modalSettings'); return; }
+  try {
+    setProgress(true, 'Sunucu sürümü kontrol ediliyor...', 5);
+    const metaRes = await fetch(buildUrl({ action: 'meta' }));
+    const meta = await metaRes.json();
+    if (!meta.ok) throw new Error(meta.error || 'Meta yanıtı başarısız (token kontrol et)');
+
+    const cachedMeta = await dbGet('meta');
+    const cachedRows = await dbGet('rows');
+    const needQuestions = forceFull || !cachedRows || !cachedRows.length || cachedMeta?.version !== meta.version;
+
+    if (needQuestions) {
+      const limit = meta.default_limit || 3000;
+      const total = meta.total_questions || 14048;
+      let offset = 0, allRows = [];
+      while (true) {
+        const pct = 10 + (offset / Math.max(1, total)) * 75;
+        setProgress(true, `Sorular indiriliyor (${offset.toLocaleString('tr-TR')} / ${total.toLocaleString('tr-TR')})...`, pct);
+        const r = await fetch(buildUrl({ action: 'questions', offset, limit }));
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || 'Soru çekme hatası');
+        allRows = allRows.concat(data.rows || []);
+        if (!data.has_more) break;
+        offset = data.next_offset;
+      }
+      state.rows = allRows;
+      await dbSet('rows', allRows);
+    } else {
+      state.rows = cachedRows;
+    }
+
+    setProgress(true, 'Çalışma geçmişi eşitleniyor...', 90);
+    await flushQueue(true);
+    const hRes = await fetch(buildUrl({ action: 'history' }));
+    const hData = await hRes.json();
+    if (hData.ok && Array.isArray(hData.items)) {
+      const map = {};
+      hData.items.forEach((it) => { map[it.soru_id] = it; });
+      state.history = map;
+      await dbSet('history', map);
+    }
+
+    meta.lastSync = new Date().toISOString();
+    state.meta = meta;
+    await dbSet('meta', meta);
+
+    setProgress(false);
+    populateDers();
+    applyFilters();
+    updateHeader();
+    toast(`Eşitlendi · ${state.rows.length.toLocaleString('tr-TR')} soru hazır`);
+  } catch (err) {
+    setProgress(false);
+    toast('Hata: ' + err.message);
+    console.error(err);
+  }
+}
+
+async function flushQueue(silent = false) {
+  if (!state.pending.length || !navigator.onLine) return;
+  const { url, token } = getConfig();
+  if (!url) return;
+  const batch = [...state.pending];
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token, action: 'save_history', items: batch })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      state.pending = state.pending.slice(batch.length);
+      await dbSet('pending', state.pending);
+      updateQueueBadge();
+      if (!silent) toast(`${batch.length} kayıt Sheet'e işlendi`);
+    }
+  } catch (e) {
+    if (!silent) toast('Çevrimdışı: kayıtlar kuyrukta bekliyor');
+  }
+}
+
+function updateQueueBadge() {
+  const n = state.pending.length;
+  $('btnSyncQueue').style.display = n > 0 ? 'inline-flex' : 'none';
+  $('queueCount').textContent = n;
+}
+
+function updateHeader() {
+  const n = state.rows.length;
+  $('hdrStatus').textContent = n ? `${n.toLocaleString('tr-TR')} soru${navigator.onLine ? '' : ' · Çevrimdışı'}` : 'Bağlı değil';
+  if (state.meta?.lastSync) {
+    $('cacheInfo').textContent = `Son eşitleme: ${new Date(state.meta.lastSync).toLocaleString('tr-TR')} · Sürüm: ${state.meta.version || '-'}`;
+  }
+  updateQueueBadge();
+}
+
+function populateDers() {
+  const dersSet = [...new Set(state.rows.map((r) => r[C.ders]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+  const sel = $('fDers');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Tüm Dersler</option>' + dersSet.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if (dersSet.includes(prev)) sel.value = prev;
+  populateKonu();
+}
+
+function populateKonu() {
+  const ders = $('fDers').value;
+  const konuSet = [...new Set(
+    state.rows
+      .filter((r) => (!ders || r[C.ders] === ders) && r[C.konu])
+      .map((r) => r[C.konu])
+  )].sort((a, b) => a.localeCompare(b, 'tr'));
+  const sel = $('fKonu');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">Tüm Konu PDF'leri</option>' + konuSet.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if (konuSet.includes(prev)) sel.value = prev;
+}
+
+function applyFilters() {
+  const ders = $('fDers').value;
+  const konu = $('fKonu').value;
+  const esl = $('fEslesme').value;
+  const tur = $('fTur').value;
+  const durum = $('fDurum').value;
+  const q = $('fSearch').value.trim().toLocaleLowerCase('tr');
+  const unique = $('fUnique').checked;
+  const shuffle = $('fShuffle').checked;
+  const today = new Date().toISOString().slice(0, 10);
+
+  let list = state.rows.filter((r) => {
+    if (ders && r[C.ders] !== ders) return false;
+    if (konu && r[C.konu] !== konu) return false;
+    const eVal = String(r[C.eslesme] || '').toLocaleLowerCase('tr');
+    if (esl === 'matched' && !(eVal === 'kesin' || eVal === 'olası')) return false;
+    if (esl === 'kesin' && eVal !== 'kesin') return false;
+    if (esl === 'olasi' && eVal !== 'olası') return false;
+    if (esl === 'yok' && eVal !== 'yok' && eVal !== '') return false;
+    if (tur && String(r[C.tur] || '').toLocaleLowerCase('tr') !== tur.toLocaleLowerCase('tr')) return false;
+
+    const h = state.history[r[C.id]];
+    if (durum === 'unsolved' && h && (h.dogru_sayisi > 0 || h.yanlis_sayisi > 0)) return false;
+    if (durum === 'due' && (!h || !h.sonraki_tekrar || h.sonraki_tekrar > today)) return false;
+    if (durum === 'wrong' && (!h || !(h.yanlis_sayisi > 0))) return false;
+    if (durum === 'fav' && (!h || !h.favori)) return false;
+    if (durum === 'repeat' && !(Number(r[C.grupSayi]) >= 2)) return false;
+
+    if (q) {
+      const hay = `${r[C.id]} ${r[C.soru]} ${r[C.siklar]} ${r[C.konu]} ${r[C.not]} ${r[C.aciklama]}`.toLocaleLowerCase('tr');
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (unique) {
+    const seen = new Set();
+    list = list.filter((r) => {
+      const g = r[C.grup];
+      if (!g) return true;
+      if (seen.has(g)) return false;
+      seen.add(g);
+      return true;
+    });
+  }
+
+  if (shuffle) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+
+  state.filtered = list;
+  state.idx = 0;
+  $('matchCounter').textContent = `${list.length.toLocaleString('tr-TR')} soru`;
+  renderCard();
+}
+
+function parseOptions(raw) {
+  if (!raw || typeof raw !== 'string') return [];
+  const text = raw.trim();
+  if (!text) return [];
+  const regex = /(?:^|[
+|]|\s{1,})([A-Ea-e])[).:\-]\s+/g;
+  const matches = [...text.matchAll(regex)];
+  if (matches.length < 2) return [];
+  const opts = [];
+  for (let i = 0; i < matches.length; i++) {
+    const start = matches[i].index + matches[i][0].length;
+    const end = i + 1 < matches.length ? matches[i + 1].index : text.length;
+    const key = matches[i][1].toUpperCase();
+    const val = text.slice(start, end).replace(/\|\s*$/, '').trim();
+    if (val) opts.push({ key, val });
+  }
+  return opts;
+}
+
+function extractCorrectLetter(r) {
+  const candidates = [r[C.cevap], r[C.cevapPdf], r[C.isaretli]];
+  for (const c of candidates) {
+    const s = String(c || '').trim();
+    const m = s.match(/^([A-Ea-e])(?:|[).:\s]|$)/);
+    if (m) return m[1].toUpperCase();
+  }
+  return null;
+}
+
+function renderCard() {
+  const area = $('cardArea');
+  if (!state.filtered.length) {
+    area.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--text-dim);">Bu filtrelere uyan soru bulunamadı.</div>`;
+    return;
+  }
+  const r = state.filtered[state.idx];
+  state.revealed = false;
+  state.selectedOpt = null;
+  state.cardStart = Date.now();
+
+  const h = state.history[r[C.id]] || {};
+  const opts = parseOptions(r[C.siklar]);
+  const isTest = opts.length >= 2;
+  const esl = String(r[C.eslesme] || 'yok').toLocaleLowerCase('tr');
+  const eslCls = esl === 'kesin' ? 'kesin' : (esl === 'olası' ? 'olasi' : '');
+  const repeatN = Number(r[C.grupSayi]) || 1;
+  const prefix = state.meta?.drive_url?.prefix || 'https://drive.google.com/file/d/';
+  const suffix = state.meta?.drive_url?.suffix || '/view';
+
+  let answerParts = [];
+  if (r[C.cevapPdf]) answerParts.push(`📘 Konu PDF Cevabı:
+${r[C.cevapPdf]}`);
+  if (r[C.cevap] && r[C.cevap] !== r[C.cevapPdf]) answerParts.push(`✅ Cevap (Şık): ${r[C.cevap]}`);
+  if (r[C.isaretli]) answerParts.push(`🖍️ Kaynakta İşaretli / Not:
+${r[C.isaretli]}`);
+  if (r[C.aciklama]) answerParts.push(`💡 Açıklama:
+${r[C.aciklama]}`);
+  if (r[C.not]) answerParts.push(`📝 Not:
+${r[C.not]}`);
+  const answerText = answerParts.length ? answerParts.join('
+
+') : 'Bu soru için kayıtlı cevap/not bulunmuyor.';
+
+  area.innerHTML = `
+    <div class="meta-row">
+      <div class="badges">
+        <span class="badge type">${esc(r[C.ders])}</span>
+        <span class="badge">${esc(r[C.id])}</span>
+        <span class="badge">${esc(r[C.tur] || (isTest ? 'Test' : 'Klasik'))}</span>
+        ${r[C.yil] ? `<span class="badge">${esc(r[C.yil])} ${esc(r[C.sinav] || '')}</span>` : ''}
+        <span class="badge ${eslCls}">Eşleşme: ${esc(r[C.eslesme] || 'yok')}</span>
+        ${repeatN > 1 ? `<span class="badge repeat">↻ ${repeatN}× çıkmış</span>` : ''}
+        ${h.dogru_sayisi || h.yanlis_sayisi ? `<span class="badge">✓${h.dogru_sayisi || 0} · ✕${h.yanlis_sayisi || 0}</span>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="ghost" id="btnFav" style="padding:4px 8px;font-size:16px;color:${h.favori ? 'var(--warn)' : 'var(--text-muted)'}" title="Favori (F)">${h.favori ? '★' : '☆'}</button>
+        <span style="font-size:12.5px;color:var(--text-dim);font-variant-numeric:tabular-nums;">${state.idx + 1} / ${state.filtered.length}</span>
+      </div>
+    </div>
+
+    <div class="q-text">${esc(r[C.soru])}</div>
+
+    ${isTest ? `
+      <div class="options" id="optList">
+        ${opts.map((o) => `
+          <button class="opt-btn" data-key="${o.key}">
+            <span class="opt-key">${o.key}</span>
+            <span>${esc(o.val)}</span>
+          </button>
+        `).join('')}
+      </div>
+    ` : (r[C.siklar] ? `<div class="q-text" style="font-size:14px;color:var(--text-dim);">${esc(r[C.siklar])}</div>` : '')}
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button id="btnReveal" class="primary">${isTest ? 'Cevabı Kontrol Et' : 'Cevabı / Notu Göster'}</button>
+      <button id="btnToggleNote" class="ghost">📝 Kişisel Not${h.kisisel_not ? ' •' : ''}</button>
+    </div>
+
+    <div id="answerBox" class="answer-box">
+      <span class="answer-label">Cevap & Kaynak Detayı ${r[C.cDurum] ? `(${esc(r[C.cDurum])})` : ''}</span>
+      <div>${esc(answerText)}</div>
+    </div>
+
+    <div id="noteArea" class="note-area">
+      <textarea id="txtNote" placeholder="Bu soru için kendi notunu yaz...">${esc(h.kisisel_not || '')}</textarea>
+      <button id="btnSaveNote" style="padding:6px 12px;font-size:12.5px;">Notu Kaydet</button>
+    </div>
+
+    <div class="links-row">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        ${r[C.konuId] ? `<a class="pdf-link" href="${prefix}${encodeURIComponent(r[C.konuId])}${suffix}" target="_blank" rel="noopener">📄 Konu PDF: ${esc(r[C.konu] || 'Aç')}${r[C.sayfa] ? ` (s.${esc(r[C.sayfa])})` : ''} ↗</a>` : (r[C.konu] ? `<span class="badge">📄 ${esc(r[C.konu])}</span>` : '')}
+        ${r[C.kId] ? `<a class="pdf-link" style="color:var(--text-dim);" href="${prefix}${encodeURIComponent(r[C.kId])}${suffix}" target="_blank" rel="noopener">🗂️ ${esc(r[C.kaynak] || 'Kaynak')}${r[C.kSayfa] ? ` s.${esc(r[C.kSayfa])}` : ''} ↗</a>` : `<span style="font-size:12px;color:var(--text-muted);">${esc(r[C.kaynak] || '')}${r[C.kSayfa] ? ` · s.${esc(r[C.kSayfa])}` : ''}</span>`}
+      </div>
+    </div>
+
+    <div class="study-actions">
+      <div class="rate-group">
+        <button class="ok" id="btnOk">✓ Bildim</button>
+        <button class="err" id="btnErr">✕ Bilemedim</button>
+        <button class="warn" id="btnRep">↻ Tekrar Et</button>
+      </div>
+      <div class="nav-group">
+        <button id="btnPrev" ${state.idx === 0 ? 'disabled' : ''}>← Önceki</button>
+        <button id="btnNext" ${state.idx >= state.filtered.length - 1 ? 'disabled' : ''}>Sonraki →</button>
+      </div>
+    </div>
+  `;
+
+  area.querySelectorAll('.opt-btn').forEach((btn) => {
+    btn.onclick = () => selectOption(btn.dataset.key);
+  });
+  $('btnReveal').onclick = revealAnswer;
+  $('btnPrev').onclick = () => move(-1);
+  $('btnNext').onclick = () => move(1);
+  $('btnOk').onclick = () => recordAttempt('bildim');
+  $('btnErr').onclick = () => recordAttempt('bilemedim');
+  $('btnRep').onclick = () => recordAttempt('tekrar');
+  $('btnFav').onclick = toggleFav;
+  $('btnToggleNote').onclick = () => $('noteArea').classList.toggle('open');
+  $('btnSaveNote').onclick = saveNote;
+}
+
+function selectOption(key) {
+  state.selectedOpt = key;
+  document.querySelectorAll('.opt-btn').forEach((b) => {
+    b.classList.toggle('selected', b.dataset.key === key);
+  });
+  if (state.revealed) highlightCorrect();
+}
+
+function highlightCorrect() {
+  const r = state.filtered[state.idx];
+  const correct = extractCorrectLetter(r);
+  document.querySelectorAll('.opt-btn').forEach((b) => {
+    b.classList.remove('correct', 'wrong');
+    if (correct && b.dataset.key === correct) b.classList.add('correct');
+    else if (state.selectedOpt && b.dataset.key === state.selectedOpt && correct && state.selectedOpt !== correct) {
+      b.classList.add('wrong');
+    }
+  });
+}
+
+function revealAnswer() {
+  state.revealed = !state.revealed;
+  $('answerBox').classList.toggle('open', state.revealed);
+  if (state.revealed) highlightCorrect();
+}
+
+function move(delta) {
+  const next = state.idx + delta;
+  if (next < 0 || next >= state.filtered.length) return;
+  state.idx = next;
+  renderCard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function enqueueHistory(payload) {
+  const id = payload.soru_id;
+  const cur = state.history[id] || {
+    soru_id: id, son_cozum: '', dogru_sayisi: 0, yanlis_sayisi: 0,
+    sonraki_tekrar: '', favori: false, kisisel_not: ''
+  };
+  cur.son_cozum = payload.tarih;
+  if (payload.durum === 'bildim') cur.dogru_sayisi = (cur.dogru_sayisi || 0) + 1;
+  if (payload.durum === 'bilemedim') cur.yanlis_sayisi = (cur.yanlis_sayisi || 0) + 1;
+  if (typeof payload.favori === 'boolean') cur.favori = payload.favori;
+  if (typeof payload.not === 'string') cur.kisisel_not = payload.not;
+
+  state.history[id] = cur;
+  state.pending.push(payload);
+  await dbSet('history', state.history);
+  await dbSet('pending', state.pending);
+  updateQueueBadge();
+  flushQueue(true);
+}
+
+async function recordAttempt(durum) {
+  const r = state.filtered[state.idx];
+  if (!r) return;
+  const h = state.history[r[C.id]] || {};
+  const sure = Math.max(1, Math.round((Date.now() - state.cardStart) / 1000));
+  await enqueueHistory({
+    soru_id: r[C.id],
+    durum,
+    secilen_sik: state.selectedOpt || '',
+    sure_sn: sure,
+    not: h.kisisel_not || '',
+    favori: !!h.favori,
+    tarih: new Date().toISOString()
+  });
+  toast(durum === 'bildim' ? '✓ Bildim kaydedildi' : (durum === 'bilemedim' ? '✕ Bilemedim kaydedildi' : '↻ Tekrar listesine eklendi'));
+  if (state.idx < state.filtered.length - 1) move(1);
+  else renderCard();
+}
+
+async function toggleFav() {
+  const r = state.filtered[state.idx];
+  if (!r) return;
+  const h = state.history[r[C.id]] || {};
+  const nextFav = !h.favori;
+  await enqueueHistory({
+    soru_id: r[C.id],
+    durum: 'tekrar',
+    secilen_sik: '',
+    sure_sn: 0,
+    not: h.kisisel_not || '',
+    favori: nextFav,
+    tarih: new Date().toISOString()
+  });
+  renderCard();
+  toast(nextFav ? '★ Favorilere eklendi' : '☆ Favoriden çıkarıldı');
+}
+
+async function saveNote() {
+  const r = state.filtered[state.idx];
+  if (!r) return;
+  const h = state.history[r[C.id]] || {};
+  const noteVal = $('txtNote').value.trim();
+  await enqueueHistory({
+    soru_id: r[C.id],
+    durum: 'tekrar',
+    secilen_sik: '',
+    sure_sn: 0,
+    not: noteVal,
+    favori: !!h.favori,
+    tarih: new Date().toISOString()
+  });
+  toast('📝 Not kaydedildi');
+}
+
+function exportAnki() {
+  if (!state.filtered.length) return toast('Dışa aktarılacak soru yok');
+  const clean = (s) => String(s || '').replace(/	/g, ' ').replace(/?
+/g, '<br>');
+  const lines = state.filtered.map((r) => {
+    const front = clean(r[C.soru] + (r[C.siklar] ? '
+
+' + r[C.siklar] : ''));
+    const back = clean([r[C.cevapPdf], r[C.cevap], r[C.isaretli], r[C.aciklama], r[C.not]].filter(Boolean).join('
+'));
+    const tag = `${String(r[C.ders] || '').replace(/\s+/g, '_')} ${r[C.id]}`;
+    return `${front}	${back}	${tag}`;
+  });
+  const blob = new Blob([lines.join('
+')], { type: 'text/tab-separated-values;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `anki_${$('fDers').value || 'tum_dersler'}_${state.filtered.length}.tsv`;
+  a.click();
+  toast(`${state.filtered.length} soru Anki TSV olarak indirildi`);
+}
+
+function renderStats() {
+  const body = $('statsBody');
+  const histVals = Object.values(state.history);
+  const solved = histVals.filter((h) => (h.dogru_sayisi || 0) + (h.yanlis_sayisi || 0) > 0).length;
+  const totalOk = histVals.reduce((s, h) => s + (h.dogru_sayisi || 0), 0);
+  const totalErr = histVals.reduce((s, h) => s + (h.yanlis_sayisi || 0), 0);
+  const favs = histVals.filter((h) => h.favori).length;
+
+  let html = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;text-align:center;">
+      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--text);">${solved}</div><div style="font-size:11px;">Çözülen</div></div>
+      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--ok);">${totalOk}</div><div style="font-size:11px;">Doğru</div></div>
+      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--err);">${totalErr}</div><div style="font-size:11px;">Yanlış</div></div>
+      <div style="background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--border);"><div style="font-size:18px;font-weight:600;color:var(--warn);">${favs}</div><div style="font-size:11px;">Favori</div></div>
+    </div>
+  `;
+  if (state.meta?.summary?.length) {
+    html += `<table><thead><tr><th>Ders</th><th class="num">Toplam</th><th class="num">Benzersiz</th><th class="num">Eşleşen</th></tr></thead><tbody>` +
+      state.meta.summary.map((s) => `<tr><td>${esc(s.ders)}</td><td class="num">${s.toplam_soru}</td><td class="num">${s.farkli_soru}</td><td class="num">${s.eslesen_soru}</td></tr>`).join('') +
+      `</tbody></table>`;
+  }
+  body.innerHTML = html;
+}
+
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+$('btnSettings').onclick = () => {
+  const { url, token } = getConfig();
+  $('inpUrl').value = url;
+  $('inpToken').value = token;
+  openModal('modalSettings');
+};
+$('btnStats').onclick = () => { renderStats(); openModal('modalStats'); };
+$('btnSyncQueue').onclick = () => flushQueue(false);
+$('btnAnki').onclick = exportAnki;
+
+$('btnSaveConfig').onclick = () => {
+  localStorage.setItem('api_url', $('inpUrl').value.trim());
+  localStorage.setItem('api_token', $('inpToken').value.trim());
+  closeModal('modalSettings');
+  syncAll(false);
+};
+$('btnForceSync').onclick = () => { closeModal('modalSettings'); syncAll(true); };
+$('btnClearCache').onclick = async () => {
+  await dbClear();
+  state.rows = []; state.meta = null; state.history = {}; state.pending = [];
+  updateHeader();
+  applyFilters();
+  toast('Önbellek temizlendi');
+};
+
+$('fDers').onchange = () => { populateKonu(); applyFilters(); };
+['fKonu', 'fEslesme', 'fTur', 'fDurum', 'fUnique', 'fShuffle'].forEach((id) => {
+  $(id).onchange = applyFilters;
+});
+let searchTimer;
+$('fSearch').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 160); };
+
+document.addEventListener('keydown', (e) => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (document.querySelector('.modal-bg.open')) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); revealAnswer(); }
+  else if (e.key === 'ArrowRight') move(1);
+  else if (e.key === 'ArrowLeft') move(-1);
+  else if (['1','2','3','4','5'].includes(k)) selectOption(['A','B','C','D','E'][Number(k)-1]);
+  else if (['a','b','c','d','e'].includes(k)) selectOption(k.toUpperCase());
+  else if (k === 'k') recordAttempt('bildim');
+  else if (k === 'y') recordAttempt('bilemedim');
+  else if (k === 't') recordAttempt('tekrar');
+  else if (k === 'f') toggleFav();
+});
+
+window.addEventListener('online', () => { updateHeader(); flushQueue(false); });
+window.addEventListener('offline', updateHeader);
+
+(async function init() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  state.meta = await dbGet('meta');
+  state.rows = (await dbGet('rows')) || [];
+  state.history = (await dbGet('history')) || {};
+  state.pending = (await dbGet('pending')) || [];
+
+  if (state.rows.length) {
+    populateDers();
+    applyFilters();
+    updateHeader();
+    if (navigator.onLine && getConfig().url) syncAll(false);
+  } else if (getConfig().url) {
+    syncAll(false);
+  } else {
+    updateHeader();
+  }
+})();
+</script>
+</body>
+</html>
