@@ -1,11 +1,11 @@
 {
   "name": "Çıkmış Soru Bankası",
   "short_name": "Soru Bankası",
-  "description": "Sade çalışma ve not arayüzü",
+  "description": "Apple-style minimalist sınav çalışma ve ezber uygulaması",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0e0f11",
-  "theme_color": "#0e0f11",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "orientation": "portrait-primary",
   "icons": [
     {
