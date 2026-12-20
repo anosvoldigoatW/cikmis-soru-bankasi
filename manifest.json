@@ -1,11 +1,11 @@
 {
   "name": "Çıkmış Soru Bankası",
   "short_name": "Soru Bankası",
-  "description": "Diş Hekimliği 3. Sınıf Çıkmış Soru Bankası",
+  "description": "Sade çalışma ve not arayüzü",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#08090C",
-  "theme_color": "#08090C",
+  "background_color": "#0e0f11",
+  "theme_color": "#0e0f11",
   "orientation": "portrait-primary",
   "icons": [
     {

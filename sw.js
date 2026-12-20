@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cikmis-pwa-v4';
+const CACHE_NAME = 'cikmis-pwa-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {

@@ -3,635 +3,468 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#08090C" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0e0f11" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>Çıkmış Soru Bankası</title>
   <style>
     :root {
-      --bg: #08090C;
-      --surface: #121317;
-      --surface-2: #1A1B20;
-      --surface-3: #22242B;
-      --glass: rgba(14, 15, 19, 0.80);
-      --border: rgba(234, 230, 222, 0.09);
-      --border-strong: rgba(234, 230, 222, 0.16);
-      --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      --text: #EAE6DE;
-      --text-dim: #9A978F;
-      --text-muted: #5F5D58;
-      --accent: #E1DFD0;
-      --accent-ink: #08090C;
-      --ok: #5EC28E;
-      --ok-bg: rgba(94, 194, 142, 0.11);
-      --ok-bd: rgba(94, 194, 142, 0.34);
-      --err: #E67E66;
-      --err-bg: rgba(230, 126, 102, 0.11);
-      --err-bd: rgba(230, 126, 102, 0.34);
-      --warn: #E9C46A;
-      --warn-bg: rgba(233, 196, 106, 0.11);
-      --warn-bd: rgba(233, 196, 106, 0.34);
-      --r-lg: 20px;
-      --r-md: 14px;
-      --r-sm: 10px;
+      --bg: #0e0f11;
+      --panel: #141619;
+      --panel-2: #191c20;
+      --line: #262930;
+      --line-soft: #1d2026;
+      --text: #e6e3dc;
+      --muted: #9b9890;
+      --faint: #686660;
+      --ok: #68b684;
+      --err: #d97762;
+      --warn: #d6b25e;
+      --r: 10px;
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 15px;
-      line-height: 1.6;
+      line-height: 1.62;
       min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
     }
-
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(234, 230, 222, 0.14); border-radius: 99px; }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: var(--glass);
-      backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
     }
-    .hdr-inner {
-      max-width: 860px;
+    .hdr {
+      max-width: 780px;
       margin: 0 auto;
-      padding: 11px 16px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-icon {
-      width: 30px; height: 30px; border-radius: 9px;
-      background: var(--surface-2); border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    .title-grp { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .title-grp h1 { font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .title-grp small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-btns { display: flex; gap: 6px; }
+
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      outline: none;
     }
-    .brand-title { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; }
-    .brand-sub { font-size: 11.5px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
-    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; }
-    .status-dot.off { background: var(--warn); }
-    .status-dot.idle { background: var(--text-muted); }
-
-    .hdr-actions { display: flex; align-items: center; gap: 6px; }
-
     button {
-      font: inherit; color: var(--text); background: var(--surface-2);
-      border: 1px solid var(--border); border-radius: var(--r-sm);
-      cursor: pointer; padding: 8px 13px; font-size: 13.5px; font-weight: 500;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      transition: background 0.15s, border-color 0.15s, transform 0.08s, color 0.15s;
-      box-shadow: var(--highlight);
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    button:hover { background: var(--surface-3); border-color: var(--border-strong); }
-    button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.32; pointer-events: none; }
-
-    button.icon-btn { width: 36px; height: 36px; padding: 0; border-radius: 11px; background: rgba(255,255,255,0.03); color: var(--text-dim); }
-    button.icon-btn:hover { color: var(--text); background: var(--surface-2); }
-    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; box-shadow: none; }
-    button.primary:hover { background: #F5F3EB; border-color: #F5F3EB; }
-    button.ghost { background: transparent; border-color: transparent; color: var(--text-dim); box-shadow: none; }
-    button.ghost:hover { background: rgba(255,255,255,0.05); color: var(--text); }
-    button.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
-    button.err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err); }
-    button.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
+    button:hover { background: var(--panel-2); }
+    button:disabled { opacity: 0.35; pointer-events: none; }
+    button.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+    button.plain { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 9px; }
+    button.plain:hover { color: var(--text); background: var(--panel); }
+    button.ok-txt { color: var(--ok); }
+    button.err-txt { color: var(--err); }
+    button.warn-txt { color: var(--warn); }
 
     select, input[type="text"], input[type="password"], input[type="url"], input[type="number"], textarea {
-      font: inherit; color: var(--text); background: var(--bg);
-      border: 1px solid var(--border); border-radius: var(--r-sm);
-      padding: 9px 12px; font-size: 13.5px; width: 100%; outline: none;
-      transition: border-color 0.15s, background 0.15s;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      width: 100%;
     }
-    select:focus, input:focus, textarea:focus { border-color: var(--accent); background: #0B0C10; }
-    select {
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239A978F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px;
+    select:focus, input:focus, textarea:focus { border-color: var(--muted); }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 16px calc(86px + var(--safe-b));
     }
 
-    svg.ic { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-    .container { max-width: 860px; margin: 0 auto; padding: 14px 16px calc(94px + var(--safe-b)); }
-
-    /* Mode Segmented Bar */
-    .mode-bar {
+    /* Controls */
+    .bar {
+      display: grid;
+      grid-template-columns: 170px 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .subbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
       flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
     }
-    .segmented {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .seg-btn {
-      background: transparent; border: none; box-shadow: none;
-      color: var(--text-dim); padding: 6px 13px; border-radius: 9px;
-      font-size: 13px; font-weight: 500;
-    }
-    .seg-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
-    .seg-btn.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+    .seg button { border: 0; border-radius: 0; background: var(--panel); color: var(--muted); padding: 6px 11px; font-size: 12.5px; }
+    .seg button.active { background: var(--panel-2); color: var(--text); font-weight: 600; }
 
-    .progress-wrap {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 14px; display: none;
+    .progress {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--r);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: none;
     }
-    .progress-bar { height: 4px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin-top: 10px; }
-    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
-
-    /* Toolbar */
-    .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .toolbar-select { flex: 1 1 160px; min-width: 140px; background-color: var(--surface); border-radius: 12px; padding: 9px 32px 9px 12px; }
-    .search-wrap { position: relative; flex: 1.4 1 180px; min-width: 150px; }
-    .search-wrap svg.ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
-    .search-wrap input { padding-left: 34px; background: var(--surface); border-radius: 12px; }
-    .filter-trigger { height: 39px; border-radius: 12px; background: var(--surface); padding: 0 13px; white-space: nowrap; }
-    .filter-badge { background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 99px; display: none; }
-    .filter-badge.show { display: inline-block; }
-
-    .chips-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .chip { font-size: 12px; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px; }
-    .chip.active { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
-    .chip-clear { font-size: 12px; color: var(--text-muted); cursor: pointer; padding: 3px 6px; }
-    .chip-clear:hover { color: var(--text); }
+    .p-track { height: 3px; background: var(--line); margin-top: 8px; }
+    .p-fill { height: 100%; width: 0; background: var(--text); }
 
     /* Card */
     .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-lg); overflow: hidden;
-      box-shadow: var(--highlight), 0 18px 48px rgba(0,0,0,0.42);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 20px;
     }
-    .session-track { height: 2px; background: rgba(234,230,222,0.05); width: 100%; }
-    .session-fill { height: 100%; background: var(--accent); opacity: 0.7; transition: width 0.25s ease; }
-    .card-body { padding: 22px 24px 20px; }
-
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-dim); }
-    .pill-course { font-weight: 600; color: var(--text); }
-    .sep { color: var(--text-muted); }
-    .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); }
-    .tag.kesin { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
-    .tag.olasi { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-bd); }
-    .tag.repeat { color: var(--accent); border-color: var(--border-strong); }
-    .tag.conflict { color: var(--err); background: var(--err-bg); border-color: var(--err-bd); }
-
-    .card-right { display: flex; align-items: center; gap: 6px; }
-    .counter-btn { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--text-dim); background: transparent; border: 1px solid transparent; padding: 4px 8px; border-radius: 8px; box-shadow: none; }
-    .counter-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-
-    .q-text { font-size: 16.5px; line-height: 1.7; white-space: pre-wrap; color: var(--text); margin-bottom: 18px; }
-
-    /* Options */
-    .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-    .opt-row {
-      width: 100%; text-align: left; justify-content: flex-start; align-items: flex-start;
-      padding: 12px 15px; border-radius: var(--r-md);
-      background: rgba(255,255,255,0.018); border: 1px solid var(--border);
-      gap: 12px; font-size: 14.5px; font-weight: 400; line-height: 1.55; box-shadow: none;
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line-soft);
     }
-    .opt-row.clickable { cursor: pointer; }
-    .opt-row.clickable:hover { background: rgba(255,255,255,0.045); border-color: var(--border-strong); }
-    .opt-row.static { cursor: default; }
-    .opt-key {
-      flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px;
-      background: var(--surface-2); border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 600; color: var(--text-dim); margin-top: 1px;
-    }
-    .opt-row.selected { border-color: var(--accent); background: rgba(225,223,208,0.07); }
-    .opt-row.selected .opt-key { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .opt-row.correct { border-color: var(--ok-bd); background: var(--ok-bg); }
-    .opt-row.correct .opt-key { background: var(--ok); color: var(--accent-ink); border-color: var(--ok); }
-    .opt-row.wrong { border-color: var(--err-bd); background: var(--err-bg); }
-    .opt-row.wrong .opt-key { background: var(--err); color: var(--accent-ink); border-color: var(--err); }
+    .meta-left { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill { border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; color: var(--muted); }
+    .pill.ok { color: var(--ok); border-color: rgba(104,182,132,0.35); }
+    .pill.err { color: var(--err); border-color: rgba(217,119,98,0.35); }
+    .pill.warn { color: var(--warn); border-color: rgba(214,178,94,0.35); }
 
-    .mid-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .q { white-space: pre-wrap; font-size: 16px; line-height: 1.68; margin-bottom: 14px; }
 
-    /* Answer Drawer (always visible in Scan mode) */
-    .answer-box {
-      display: none; margin-top: 16px;
-      background: #0C0D11; border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 15px 16px;
+    .opts { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      align-items: flex-start;
+      background: var(--bg);
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
     }
-    .answer-box.open { display: block; animation: fadeIn 0.16s ease; }
-    .answer-box.scan { border-color: var(--ok-bd); background: rgba(94, 194, 142, 0.04); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+    .opt strong { color: var(--muted); min-width: 22px; flex-shrink: 0; }
+    .opt.sel { border-color: var(--text); }
+    .opt.right { border-color: var(--ok); color: var(--ok); }
+    .opt.wrong { border-color: var(--err); color: var(--err); }
 
-    .ans-section + .ans-section { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border); }
-    .ans-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 3px; }
-    .ans-val { font-size: 14px; color: var(--text); white-space: pre-wrap; line-height: 1.6; }
-    .conflict-banner {
-      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-      background: var(--err-bg); border: 1px solid var(--err-bd);
-      color: var(--err); font-size: 13px;
+    .ans {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-left: 2px solid var(--muted);
+      font-size: 13.5px;
+    }
+    .ans.open { display: block; }
+    .ans.ok-line { border-left-color: var(--ok); }
+    .ans.err-line { border-left-color: var(--err); }
+    .ans-row + .ans-row { margin-top: 8px; }
+    .ans-lbl { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.04em; }
+    .ans-txt { white-space: pre-wrap; }
+
+    .note-box { margin-top: 12px; display: none; }
+    .note-box.open { display: block; }
+    .note-box textarea { min-height: 82px; resize: vertical; margin-bottom: 8px; }
+
+    .links {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .links a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+    .links a:hover { color: var(--text); border-color: var(--text); }
+
+    /* Scan list */
+    .grp-hdr {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 10px 0 6px;
+      margin-top: 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scan-card {
+      background: var(--panel);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--r);
+      padding: 16px 18px;
+      margin-top: 8px;
+    }
+    .scan-note-inline {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .scan-note-inline textarea { min-height: 46px; resize: vertical; font-size: 13px; }
+
+    /* Bottom bar */
+    .foot {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 8px 16px calc(8px + var(--safe-b));
+      z-index: 25;
+    }
+    .foot-in {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 1fr 44px;
+      gap: 6px;
     }
 
-    .note-area { display: none; margin-top: 14px; }
-    .note-area.open { display: block; }
-    .note-area textarea { min-height: 74px; resize: vertical; margin-bottom: 8px; }
+    /* Modals */
+    .bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .bg.open { display: flex; }
+    .dlg {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+      width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto; padding: 18px;
+    }
+    .dlg-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .dlg-hdr h2 { font-size: 15px; }
+    .fld { margin-bottom: 12px; }
+    .fld label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .chk { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 13px; }
+    .chk input { width: auto; }
 
-    /* Card Footer (PDF links) */
-    .card-footer {
-      padding: 12px 24px; background: rgba(255,255,255,0.015);
-      border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .pdf-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pdf-link {
-      display: inline-flex; align-items: center; gap: 6px;
-      color: var(--text); text-decoration: none; font-size: 12.5px;
-      padding: 5px 11px; border-radius: 9px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .pdf-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
-    .pdf-link:hover { border-color: var(--accent); background: var(--surface-3); }
-    .pdf-link.subtle { color: var(--text-dim); background: transparent; }
-
-    /* Scan Feed */
-    .feed-group { margin-bottom: 18px; }
-    .feed-group-hdr {
-      position: sticky; top: 59px; z-index: 20;
-      background: rgba(8, 9, 12, 0.90); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .feed-item {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px 18px; margin-bottom: 10px;
-    }
-    .feed-ans {
-      margin-top: 10px; padding: 11px 13px; border-radius: 11px;
-      background: #0C0D11; border-left: 3px solid var(--ok); font-size: 13.5px;
-    }
-    .feed-ans.warn-border { border-left-color: var(--err); }
-    .feed-foot {
-      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-
-    /* Dock */
-    .dock {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
-      background: var(--glass); backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      border-top: 1px solid var(--border);
-      padding: 10px 16px calc(10px + var(--safe-b));
-    }
-    .dock-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .dock-rates { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: center; }
-    .dock-rates button { flex: 1; max-width: 140px; height: 40px; border-radius: 12px; }
-    .dock-nav { width: 42px; height: 40px; padding: 0; border-radius: 12px; }
-
-    /* Empty & Modals */
-    .empty-state { text-align: center; padding: 54px 20px; color: var(--text-dim); }
-    .empty-state h3 { color: var(--text); font-size: 16px; margin-bottom: 6px; font-weight: 600; }
-    .empty-state p { font-size: 13.5px; max-width: 380px; margin: 0 auto 18px; }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
-      backdrop-filter: blur(10px); z-index: 60; display: none;
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: var(--r-lg); width: 100%; max-width: 560px;
-      max-height: 86vh; overflow-y: auto; padding: 22px;
-    }
-    .modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .modal-hdr h2 { font-size: 16.5px; font-weight: 600; }
-    .field { margin-bottom: 13px; }
-    .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
-    .switch-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
-    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 8px; text-align: center; }
-    .stat-num { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .stat-lbl { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--text-muted); font-weight: 500; font-size: 11.5px; text-transform: uppercase; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    th, td { padding: 6px; border-bottom: 1px solid var(--line-soft); text-align: left; }
+    th { color: var(--muted); }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
     .toast {
-      position: fixed; bottom: calc(74px + var(--safe-b)); left: 50%;
-      transform: translateX(-50%) translateY(8px);
-      background: var(--accent); color: var(--accent-ink);
-      padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 600;
-      z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+      position: fixed; bottom: calc(68px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--bg); padding: 6px 14px; border-radius: 99px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.18s; z-index: 70;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; }
 
-    .kbd-hint { font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 14px; }
-    .kbd-hint kbd { background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-family: inherit; font-size: 11px; color: var(--text-dim); }
+    .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
+    .empty p { margin: 8px 0 16px; font-size: 13.5px; }
 
     @media (max-width: 640px) {
-      .kbd-hint { display: none; }
-      .card-body { padding: 18px 16px 16px; }
-      .card-footer { padding: 11px 16px; }
-      .field-grid { grid-template-columns: 1fr; }
-      .stat-grid { grid-template-columns: repeat(2, 1fr); }
-      .pdf-link span { max-width: 190px; }
+      .bar { grid-template-columns: 1fr 1fr; }
+      .card, .scan-card { padding: 15px; }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="hdr-inner">
-    <div class="brand">
-      <div class="brand-icon">
-        <svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px;color:var(--accent)">
-          <path d="M7.5 4.5C5.2 4.5 3.5 6.4 3.5 9c0 3.5 1.5 6.8 2.7 10.3.6 1.8 1.6 2.7 2.6 2.7 1.1 0 1.7-1.1 2.2-3 .4-1.5.7-2.4 1-2.4s.6.9 1 2.4c.5 1.9 1.1 3 2.2 3 1 0 2-.9 2.6-2.7C19 15.8 20.5 12.5 20.5 9c0-2.6-1.7-4.5-4-4.5-1.7 0-3 .8-4.5 1.7-1.5-.9-2.8-1.7-4.5-1.7z"/>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-title">Çıkmış Soru Bankası</div>
-        <div class="brand-sub"><span id="statusDot" class="status-dot idle"></span><span id="hdrStatus">Hazırlanıyor...</span></div>
-      </div>
+  <div class="hdr">
+    <div class="title-grp">
+      <h1>Soru Bankası</h1>
+      <small id="hdrStatus">Hazırlanıyor</small>
     </div>
-    <div class="hdr-actions">
-      <button id="btnSyncQueue" class="warn" style="display:none;height:36px;padding:0 11px;border-radius:11px;" title="Bekleyen kayıtları gönder">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
-        <span id="queueCount">0</span>
-      </button>
-      <button id="btnStats" class="icon-btn" title="İstatistikler">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-      </button>
-      <button id="btnSettings" class="icon-btn" title="Ayarlar">
-        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
+    <div class="hdr-btns">
+      <button id="btnQueue" class="warn-txt" style="display:none">↑ <span id="qCnt">0</span></button>
+      <button id="btnStats" class="plain">Özet</button>
+      <button id="btnSettings" class="plain">Ayarlar</button>
     </div>
   </div>
 </header>
 
-<div class="container">
-  <div id="progressWrap" class="progress-wrap">
-    <div style="display:flex;justify-content:space-between;font-size:13px;">
-      <span id="progressLabel">Veriler indiriliyor...</span>
-      <span id="progressPct" style="font-variant-numeric:tabular-nums;color:var(--text-dim);">0%</span>
+<div class="wrap">
+  <div id="prog" class="progress">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+      <span id="pLbl">İndiriliyor...</span>
+      <span id="pPct">0%</span>
     </div>
-    <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+    <div class="p-track"><div id="pFill" class="p-fill"></div></div>
   </div>
 
-  <!-- Mode Switcher -->
-  <div class="mode-bar">
-    <div class="segmented" role="tablist">
-      <button class="seg-btn active" id="modeQuiz" data-mode="quiz">Çözüm Modu</button>
-      <button class="seg-btn" id="modeScan" data-mode="scan">Hızlı Göz Gezdir</button>
-    </div>
-    <div id="scanExtras" style="display:none;align-items:center;gap:6px;">
-      <button class="ghost" id="btnGroupByPdf" style="padding:5px 10px;font-size:12.5px;">Konu PDF'e Göre Grupla</button>
+  <div class="bar">
+    <select id="fDers"><option value="">Tüm Dersler</option></select>
+    <input type="text" id="fSearch" placeholder="Ara (soru, konu, ID, not)..." />
+    <button id="btnFilters">Filtre <span id="fBadge" class="pill" style="display:none">0</span></button>
+    <div class="seg">
+      <button id="mQuiz" class="active">Kart</button>
+      <button id="mScan">Liste</button>
     </div>
   </div>
 
-  <!-- Compact Toolbar -->
-  <div class="toolbar">
-    <select id="fDers" class="toolbar-select"><option value="">Tüm Dersler</option></select>
-    <div class="search-wrap">
-      <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" id="fSearch" placeholder="Soru, konu veya ID ara..." />
+  <div class="subbar">
+    <div id="subInfo">0 soru</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <label id="grpWrap" style="display:none;align-items:center;gap:5px;cursor:pointer;">
+        <input type="checkbox" id="fGroup" checked /> Konuya göre grupla
+      </label>
+      <button id="btnAnki" class="plain">TSV indir</button>
     </div>
-    <button id="btnOpenFilters" class="filter-trigger">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
-      <span>Filtrele</span>
-      <span id="filterBadge" class="filter-badge">0</span>
-    </button>
   </div>
 
-  <!-- Active Filter Chips & Result Count -->
-  <div class="chips-row">
-    <div class="chips" id="activeChips"></div>
-    <span id="matchCounter" style="font-size:12.5px;color:var(--text-dim);font-variant-numeric:tabular-nums;">0 soru</span>
-  </div>
-
-  <!-- Quiz Card View -->
-  <div id="cardArea" class="card">
-    <div class="empty-state">
-      <h3>Bağlantı Bekleniyor</h3>
-      <p>Sağ üstteki Ayarlar simgesinden Apps Script URL'ini ve API Token şifreni girerek 14.048 soruyu cihazına indir.</p>
+  <div id="quizView" class="card">
+    <div class="empty">
+      <strong>Bağlantı yok</strong>
+      <p>Ayarlar'dan Apps Script URL ve API Token gir.</p>
       <button class="primary" onclick="openSettings()">Ayarları Aç</button>
     </div>
   </div>
 
-  <!-- Scan Feed View -->
-  <div id="scanArea" style="display:none;"></div>
+  <div id="scanView" style="display:none;"></div>
+</div>
 
-  <div class="kbd-hint" id="kbdHint">
-    <kbd>1</kbd>–<kbd>5</kbd> Şık &nbsp;·&nbsp; <kbd>Space</kbd> Cevap &nbsp;·&nbsp; <kbd>←</kbd><kbd>→</kbd> Gezin &nbsp;·&nbsp; <kbd>K</kbd> Bildim &nbsp;·&nbsp; <kbd>Y</kbd> Bilemedim &nbsp;·&nbsp; <kbd>T</kbd> Tekrar &nbsp;·&nbsp; <kbd>F</kbd> Favori
+<div class="foot" id="footBar" style="display:none;">
+  <div class="foot-in">
+    <button id="prevBtn" title="Önceki">←</button>
+    <button id="okBtn" class="ok-txt">Bildim</button>
+    <button id="errBtn" class="err-txt">Bilemedim</button>
+    <button id="repBtn" class="warn-txt">Tekrar</button>
+    <button id="nextBtn" title="Sonraki">→</button>
   </div>
 </div>
 
-<!-- Sticky Bottom Study Dock (Quiz mode only) -->
-<div class="dock" id="studyDock" style="display:none;">
-  <div class="dock-inner">
-    <button id="dockPrev" class="dock-nav" title="Önceki (←)">
-      <svg class="ic" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-    </button>
-    <div class="dock-rates">
-      <button class="ok" id="dockOk" title="Bildim (K)">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-        <span>Bildim</span>
-      </button>
-      <button class="err" id="dockErr" title="Bilemedim (Y)">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        <span>Bilemedim</span>
-      </button>
-      <button class="warn" id="dockRep" title="Tekrar Et (T)">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        <span>Tekrar</span>
-      </button>
-    </div>
-    <button id="dockNext" class="dock-nav" title="Sonraki (→)">
-      <svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-    </button>
-  </div>
-</div>
-
-<!-- Filters Modal -->
-<div id="modalFilters" class="modal-bg">
-  <div class="modal">
-    <div class="modal-hdr">
-      <h2>Filtreler</h2>
-      <button class="icon-btn" onclick="closeModal('modalFilters')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    </div>
-    <div class="field">
-      <label>Konu PDF'i</label>
-      <select id="fKonu"><option value="">Tüm Konu PDF'leri</option></select>
-    </div>
-    <div class="field-grid">
-      <div class="field">
-        <label>Eşleşme Durumu</label>
-        <select id="fEslesme">
-          <option value="">Tümü</option>
-          <option value="matched">Eşleşmiş (Kesin+Olası)</option>
-          <option value="kesin">Sadece Kesin</option>
-          <option value="olasi">Sadece Olası</option>
-          <option value="yok">Konusuz (Yok)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Soru Türü</label>
-        <select id="fTur">
-          <option value="">Tümü</option>
-          <option value="Test">Test</option>
-          <option value="Klasik">Klasik</option>
-        </select>
-      </div>
-    </div>
-    <div class="field">
-      <label>Çalışma Durumu</label>
-      <select id="fDurum">
+<!-- Filters -->
+<div id="dlgFilters" class="bg">
+  <div class="dlg">
+    <div class="dlg-hdr"><h2>Filtreler</h2><button class="plain" onclick="closeDlg('dlgFilters')">Kapat</button></div>
+    <div class="fld"><label>Konu PDF</label><select id="fKonu"><option value="">Tümü</option></select></div>
+    <div class="fld"><label>Eşleşme</label>
+      <select id="fEsl">
         <option value="">Tümü</option>
-        <option value="unsolved">Çözülmemiş</option>
-        <option value="due">Bugün Tekrarı Gelen</option>
-        <option value="wrong">Yanlış Yaptıklarım</option>
-        <option value="fav">Favoriler</option>
-        <option value="repeat">Tekrar Edenler (2+ kez)</option>
+        <option value="matched">Eşleşmiş</option>
+        <option value="kesin">Kesin</option>
+        <option value="olasi">Olası</option>
+        <option value="yok">Yok</option>
       </select>
     </div>
-    <div class="switch-row">
-      <span>Tekrar eden soruları tekilleştir</span>
-      <input type="checkbox" id="fUnique" checked />
+    <div class="fld"><label>Tür</label>
+      <select id="fTur"><option value="">Tümü</option><option value="Test">Test</option><option value="Klasik">Klasik</option></select>
     </div>
-    <div class="switch-row">
-      <span>Soruları karıştır</span>
-      <input type="checkbox" id="fShuffle" />
+    <div class="fld"><label>Durum</label>
+      <select id="fDur">
+        <option value="">Tümü</option>
+        <option value="unsolved">Çözülmemiş</option>
+        <option value="due">Bugün Tekrar</option>
+        <option value="wrong">Yanlışlarım</option>
+        <option value="fav">Favoriler</option>
+        <option value="repeat">2+ Tekrar</option>
+      </select>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">
-      <div style="display:flex;gap:8px;">
-        <button id="btnResetFilters" class="ghost">Sıfırla</button>
-        <button id="btnAnki" title="Filtrelenen soruları Anki TSV olarak indir">Anki .tsv ↓</button>
-      </div>
-      <button class="primary" onclick="closeModal('modalFilters')">Uygula</button>
+    <div class="chk"><span>Tekrarları tekilleştir</span><input type="checkbox" id="fUniq" checked /></div>
+    <div class="chk"><span>Karıştır</span><input type="checkbox" id="fShuf" /></div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;">
+      <button id="btnResetF" class="plain">Sıfırla</button>
+      <button class="primary" onclick="closeDlg('dlgFilters')">Uygula</button>
     </div>
   </div>
 </div>
 
-<!-- Settings Modal -->
-<div id="modalSettings" class="modal-bg">
-  <div class="modal">
-    <div class="modal-hdr">
-      <h2>Ayarlar</h2>
-      <button class="icon-btn" onclick="closeModal('modalSettings')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<!-- Settings -->
+<div id="dlgSettings" class="bg">
+  <div class="dlg">
+    <div class="dlg-hdr"><h2>Ayarlar</h2><button class="plain" onclick="closeDlg('dlgSettings')">Kapat</button></div>
+    <div class="fld"><label>Apps Script URL (<code>.../exec</code>)</label><input type="url" id="iUrl" /></div>
+    <div class="fld"><label>API Token</label><input type="password" id="iTok" /></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="primary" id="saveCfg">Kaydet ve Eşitle</button>
+      <button id="forceSync">Yeniden İndir</button>
+      <button id="clearCache" class="err-txt">Önbelleği Sil</button>
     </div>
-    <div class="field">
-      <label>Apps Script Web Uygulaması URL'i (<code>.../exec</code>)</label>
-      <input type="url" id="inpUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-    </div>
-    <div class="field">
-      <label>API Token (<code>API_TOKEN</code>)</label>
-      <input type="password" id="inpToken" placeholder="Komut Dosyası Özellikleri'ndeki şifren" />
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-      <button class="primary" id="btnSaveConfig">Kaydet ve Eşitle</button>
-      <button id="btnForceSync">Tüm Bankayı Yenile</button>
-      <button class="err" id="btnClearCache">Önbelleği Sil</button>
-    </div>
-    <p id="cacheInfo" style="margin-top:14px;font-size:12px;color:var(--text-muted);"></p>
+    <div id="cfgInfo" style="margin-top:12px;font-size:12px;color:var(--muted);"></div>
   </div>
 </div>
 
-<!-- Stats Modal -->
-<div id="modalStats" class="modal-bg">
-  <div class="modal">
-    <div class="modal-hdr">
-      <h2>Banka & Çalışma Özeti</h2>
-      <button class="icon-btn" onclick="closeModal('modalStats')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    </div>
-    <div id="statsBody" style="font-size:13.5px;color:var(--text-dim);">Henüz veri yok.</div>
+<!-- Stats -->
+<div id="dlgStats" class="bg">
+  <div class="dlg">
+    <div class="dlg-hdr"><h2>Özet</h2><button class="plain" onclick="closeDlg('dlgStats')">Kapat</button></div>
+    <div id="statsBody" style="font-size:13px;color:var(--muted);">Veri yok.</div>
   </div>
 </div>
 
-<!-- Jump Modal -->
-<div id="modalJump" class="modal-bg">
-  <div class="modal" style="max-width:340px;">
-    <div class="modal-hdr">
-      <h2>Soruya Git</h2>
-      <button class="icon-btn" onclick="closeModal('modalJump')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    </div>
-    <div class="field">
-      <label id="jumpLabel">Soru numarası</label>
-      <input type="number" id="inpJump" min="1" placeholder="Örn: 45" />
-    </div>
-    <button class="primary" id="btnDoJump" style="width:100%;">Git</button>
+<!-- Jump -->
+<div id="dlgJump" class="bg">
+  <div class="dlg" style="max-width:300px;">
+    <div class="dlg-hdr"><h2>Soruya Git</h2><button class="plain" onclick="closeDlg('dlgJump')">Kapat</button></div>
+    <div class="fld"><label id="jumpLbl">Sıra</label><input type="number" id="iJump" min="1" /></div>
+    <button class="primary" id="doJump" style="width:100%;">Git</button>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
-const DB_NAME = 'CikmisBankDB', DB_VER = 1, STORE = 'kv';
+const DB = 'CikmisBankDB', STORE = 'kv';
 function openDB() {
   return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-async function dbGet(key) {
-  const db = await openDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const r = tx.objectStore(STORE).get(key);
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
-async function dbSet(key, val) {
+const dbGet = async (k) => {
   const db = await openDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(val, key);
-    tx.oncomplete = () => res();
-    tx.onerror = () => rej(tx.error);
+  return new Promise((res) => {
+    const r = db.transaction(STORE, 'readonly').objectStore(STORE).get(k);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => res(undefined);
   });
-}
-async function dbClear() {
+};
+const dbSet = async (k, v) => {
   const db = await openDB();
-  return new Promise((res, rej) => {
+  return new Promise((res) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(v, k);
+    tx.oncomplete = () => res();
+  });
+};
+const dbClear = async () => {
+  const db = await openDB();
+  return new Promise((res) => {
     const tx = db.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).clear();
     tx.oncomplete = () => res();
-    tx.onerror = () => rej(tx.error);
   });
-}
-
-const C = {
-  id: 0, ders: 1, donem: 2, yil: 3, sinav: 4, tur: 5, soru: 6, siklar: 7,
-  konu: 8, eslesme: 9, cevap: 10, cevapPdf: 11, sayfa: 12, grup: 13,
-  grupSayi: 14, isaretli: 15, guven: 16, not: 17, kaynak: 18, klasor: 19,
-  kSayfa: 20, kId: 21, aciklama: 22, konuId: 23, cDurum: 24
 };
 
-let state = {
-  mode: localStorage.getItem('study_mode') || 'quiz', // 'quiz' | 'scan'
-  groupByPdf: true,
+const C = {
+  id:0, ders:1, donem:2, yil:3, sinav:4, tur:5, soru:6, siklar:7,
+  konu:8, eslesme:9, cevap:10, cevapPdf:11, sayfa:12, grup:13,
+  grupSayi:14, isaretli:15, guven:16, not:17, kaynak:18, klasor:19,
+  kSayfa:20, kId:21, aciklama:22, konuId:23, cDurum:24
+};
+
+const state = {
+  mode: localStorage.getItem('mode') || 'quiz',
+  group: true,
   meta: null,
   rows: [],
   history: {},
@@ -639,224 +472,164 @@ let state = {
   filtered: [],
   idx: 0,
   revealed: false,
-  selectedOpt: null,
-  cardStart: Date.now()
+  selected: null,
+  t0: Date.now()
 };
 
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function toast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2100);
+  toast._t = setTimeout(() => el.classList.remove('show'), 1900);
 }
-function getConfig() {
-  return {
-    url: (localStorage.getItem('api_url') || '').trim(),
-    token: (localStorage.getItem('api_token') || '').trim()
-  };
+function cfg() {
+  return { url: (localStorage.getItem('api_url')||'').trim(), tok: (localStorage.getItem('api_token')||'').trim() };
 }
-function buildUrl(params) {
-  const { url, token } = getConfig();
+function apiUrl(params) {
+  const { url, tok } = cfg();
   const u = new URL(url);
-  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
-  if (token) u.searchParams.set('token', token);
+  Object.entries(params).forEach(([k,v]) => u.searchParams.set(k, v));
+  if (tok) u.searchParams.set('token', tok);
   return u.toString();
 }
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function setProg(show, lbl='', pct=0) {
+  $('prog').style.display = show ? 'block' : 'none';
+  $('pLbl').textContent = lbl;
+  $('pPct').textContent = Math.round(pct) + '%';
+  $('pFill').style.width = Math.min(100, pct) + '%';
 }
 
-function setProgress(show, label = '', pct = 0) {
-  $('progressWrap').style.display = show ? 'block' : 'none';
-  $('progressLabel').textContent = label;
-  $('progressPct').textContent = Math.round(pct) + '%';
-  $('progressFill').style.width = Math.min(100, pct) + '%';
-}
-
-async function syncAll(forceFull = false) {
-  const { url } = getConfig();
+async function sync(force=false) {
+  const { url } = cfg();
   if (!url) { openSettings(); return; }
   try {
-    setProgress(true, 'Sunucu sürümü kontrol ediliyor...', 6);
-    const metaRes = await fetch(buildUrl({ action: 'meta' }));
-    const meta = await metaRes.json();
-    if (!meta.ok) throw new Error(meta.error || 'Meta yanıtı başarısız');
+    setProg(true, 'Sürüm kontrol ediliyor...', 5);
+    const meta = await (await fetch(apiUrl({ action:'meta' }))).json();
+    if (!meta.ok) throw new Error(meta.error || 'Bağlantı hatası');
 
-    const cachedMeta = await dbGet('meta');
-    const cachedRows = await dbGet('rows');
-    const needQuestions = forceFull || !cachedRows || !cachedRows.length || cachedMeta?.version !== meta.version;
-
-    if (needQuestions) {
-      const limit = meta.default_limit || 3000;
-      const total = meta.total_questions || 14048;
-      let offset = 0, allRows = [];
+    const cMeta = await dbGet('meta');
+    const cRows = await dbGet('rows');
+    if (force || !cRows || !cRows.length || cMeta?.version !== meta.version) {
+      let offset = 0, all = [];
+      const lim = meta.default_limit || 3000, tot = meta.total_questions || 14048;
       while (true) {
-        const pct = 10 + (offset / Math.max(1, total)) * 75;
-        setProgress(true, `Sorular indiriliyor (${offset.toLocaleString('tr-TR')} / ${total.toLocaleString('tr-TR')})`, pct);
-        const r = await fetch(buildUrl({ action: 'questions', offset, limit }));
-        const data = await r.json();
-        if (!data.ok) throw new Error(data.error || 'Soru çekme hatası');
-        allRows = allRows.concat(data.rows || []);
-        if (!data.has_more) break;
-        offset = data.next_offset;
+        setProg(true, `İndiriliyor (${offset}/${tot})`, 10 + (offset/Math.max(1,tot))*75);
+        const d = await (await fetch(apiUrl({ action:'questions', offset, limit:lim }))).json();
+        if (!d.ok) throw new Error(d.error || 'Soru hatası');
+        all = all.concat(d.rows || []);
+        if (!d.has_more) break;
+        offset = d.next_offset;
       }
-      state.rows = allRows;
-      await dbSet('rows', allRows);
+      state.rows = all;
+      await dbSet('rows', all);
     } else {
-      state.rows = cachedRows;
+      state.rows = cRows;
     }
 
-    setProgress(true, 'Çalışma geçmişi eşitleniyor...', 92);
+    setProg(true, 'Geçmiş eşitleniyor...', 92);
     await flushQueue(true);
-    const hRes = await fetch(buildUrl({ action: 'history' }));
-    const hData = await hRes.json();
-    if (hData.ok && Array.isArray(hData.items)) {
-      const map = {};
-      hData.items.forEach((it) => { map[it.soru_id] = it; });
-      state.history = map;
-      await dbSet('history', map);
+    const h = await (await fetch(apiUrl({ action:'history' }))).json();
+    if (h.ok && Array.isArray(h.items)) {
+      const m = {};
+      h.items.forEach((x) => { m[x.soru_id] = x; });
+      state.history = m;
+      await dbSet('history', m);
     }
-
     meta.lastSync = new Date().toISOString();
     state.meta = meta;
     await dbSet('meta', meta);
-
-    setProgress(false);
-    populateDers();
+    setProg(false);
+    fillDers();
     applyFilters();
-    updateHeader();
-    toast(`${state.rows.length.toLocaleString('tr-TR')} soru hazır`);
-  } catch (err) {
-    setProgress(false);
-    toast('Hata: ' + err.message);
+    updHdr();
+    toast(`${state.rows.length} soru hazır`);
+  } catch (e) {
+    setProg(false);
+    toast('Hata: ' + e.message);
   }
 }
 
-async function flushQueue(silent = false) {
+async function flushQueue(silent=false) {
   if (!state.pending.length || !navigator.onLine) return;
-  const { url, token } = getConfig();
+  const { url, tok } = cfg();
   if (!url) return;
   const batch = [...state.pending];
   try {
-    const res = await fetch(url, {
+    const d = await (await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ token, action: 'save_history', items: batch })
-    });
-    const data = await res.json();
-    if (data.ok) {
+      body: JSON.stringify({ token: tok, action: 'save_history', items: batch })
+    })).json();
+    if (d.ok) {
       state.pending = state.pending.slice(batch.length);
       await dbSet('pending', state.pending);
-      updateQueueBadge();
-      if (!silent) toast(`${batch.length} kayıt Sheet'e işlendi`);
+      updHdr();
+      if (!silent) toast(`${batch.length} kayıt gönderildi`);
     }
-  } catch (e) {
-    if (!silent) toast('Çevrimdışı: kayıtlar kuyrukta');
+  } catch (_) {
+    if (!silent) toast('Kuyrukta bekliyor');
   }
 }
 
-function updateQueueBadge() {
-  const n = state.pending.length;
-  $('btnSyncQueue').style.display = n > 0 ? 'inline-flex' : 'none';
-  $('queueCount').textContent = n;
-}
-
-function updateHeader() {
+function updHdr() {
   const n = state.rows.length;
-  const dot = $('statusDot');
-  if (!n) { dot.className = 'status-dot idle'; $('hdrStatus').textContent = 'Bağlı değil'; }
-  else if (!navigator.onLine) { dot.className = 'status-dot off'; $('hdrStatus').textContent = `${n.toLocaleString('tr-TR')} soru · Çevrimdışı`; }
-  else { dot.className = 'status-dot'; $('hdrStatus').textContent = `${n.toLocaleString('tr-TR')} soru`; }
-  if (state.meta?.lastSync) {
-    $('cacheInfo').textContent = `Son eşitleme: ${new Date(state.meta.lastSync).toLocaleString('tr-TR')} · Sürüm: ${state.meta.version || '-'}`;
-  }
-  updateQueueBadge();
+  $('hdrStatus').textContent = n ? `${n.toLocaleString('tr-TR')} soru${navigator.onLine ? '' : ' · offline'}` : 'bağlı değil';
+  $('btnQueue').style.display = state.pending.length ? 'inline-flex' : 'none';
+  $('qCnt').textContent = state.pending.length;
+  if (state.meta?.lastSync) $('cfgInfo').textContent = `Son eşitleme: ${new Date(state.meta.lastSync).toLocaleString('tr-TR')}`;
 }
 
-function populateDers() {
-  const dersSet = [...new Set(state.rows.map((r) => r[C.ders]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
-  const sel = $('fDers');
-  const prev = sel.value;
-  sel.innerHTML = '<option value="">Tüm Dersler</option>' + dersSet.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  if (dersSet.includes(prev)) sel.value = prev;
-  populateKonu();
+function fillDers() {
+  const ds = [...new Set(state.rows.map((r)=>r[C.ders]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const prev = $('fDers').value;
+  $('fDers').innerHTML = '<option value="">Tüm Dersler</option>' + ds.map((d)=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if (ds.includes(prev)) $('fDers').value = prev;
+  fillKonu();
 }
-
-function populateKonu() {
-  const ders = $('fDers').value;
-  const konuSet = [...new Set(
-    state.rows.filter((r) => (!ders || r[C.ders] === ders) && r[C.konu]).map((r) => r[C.konu])
-  )].sort((a, b) => a.localeCompare(b, 'tr'));
-  const sel = $('fKonu');
-  const prev = sel.value;
-  sel.innerHTML = '<option value="">Tüm Konu PDF\'leri</option>' + konuSet.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
-  if (konuSet.includes(prev)) sel.value = prev;
-}
-
-function updateChips() {
-  const chips = [];
-  const konu = $('fKonu').value, esl = $('fEslesme').value, tur = $('fTur').value, durum = $('fDurum').value;
-  const unique = $('fUnique').checked, shuffle = $('fShuffle').checked;
-  let advCount = 0;
-  if (konu) { chips.push(konu); advCount++; }
-  if (esl) { chips.push({ matched: 'Eşleşmiş', kesin: 'Kesin', olasi: 'Olası', yok: 'Konusuz' }[esl] || esl); advCount++; }
-  if (tur) { chips.push(tur); advCount++; }
-  if (durum) { chips.push({ unsolved: 'Çözülmemiş', due: 'Bugün Tekrar', wrong: 'Yanlışlarım', fav: 'Favoriler', repeat: 'Tekrar Edenler' }[durum] || durum); advCount++; }
-  if (shuffle) { chips.push('Karışık'); advCount++; }
-  if (!unique) { chips.push('Tüm kopyalar'); advCount++; }
-
-  const badge = $('filterBadge');
-  badge.textContent = advCount;
-  badge.classList.toggle('show', advCount > 0);
-
-  const el = $('activeChips');
-  if (!chips.length) el.innerHTML = `<span class="chip">${unique ? 'Tekilleştirilmiş' : 'Tümü'}</span>`;
-  else {
-    el.innerHTML = chips.map((c) => `<span class="chip active">${esc(c)}</span>`).join('') + `<span class="chip-clear" id="inlineClear">Temizle</span>`;
-    $('inlineClear').onclick = resetFilters;
-  }
-}
-
-function resetFilters() {
-  $('fKonu').value = ''; $('fEslesme').value = ''; $('fTur').value = ''; $('fDurum').value = '';
-  $('fUnique').checked = true; $('fShuffle').checked = false;
-  applyFilters();
+function fillKonu() {
+  const d = $('fDers').value;
+  const ks = [...new Set(state.rows.filter((r)=>(!d||r[C.ders]===d)&&r[C.konu]).map((r)=>r[C.konu]))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const prev = $('fKonu').value;
+  $('fKonu').innerHTML = '<option value="">Tümü</option>' + ks.map((k)=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if (ks.includes(prev)) $('fKonu').value = prev;
 }
 
 function applyFilters() {
-  const ders = $('fDers').value, konu = $('fKonu').value, esl = $('fEslesme').value;
-  const tur = $('fTur').value, durum = $('fDurum').value;
+  const d = $('fDers').value, k = $('fKonu').value, esl = $('fEsl').value, tur = $('fTur').value, dur = $('fDur').value;
   const q = $('fSearch').value.trim().toLocaleLowerCase('tr');
-  const unique = $('fUnique').checked, shuffle = $('fShuffle').checked;
+  const uniq = $('fUniq').checked, shuf = $('fShuf').checked;
   const today = new Date().toISOString().slice(0, 10);
 
+  let adv = [k, esl, tur, dur, shuf ? '1' : '', !uniq ? '1' : ''].filter(Boolean).length;
+  $('fBadge').textContent = adv;
+  $('fBadge').style.display = adv ? 'inline-block' : 'none';
+
   let list = state.rows.filter((r) => {
-    if (ders && r[C.ders] !== ders) return false;
-    if (konu && r[C.konu] !== konu) return false;
-    const eVal = String(r[C.eslesme] || '').toLocaleLowerCase('tr');
-    if (esl === 'matched' && !(eVal === 'kesin' || eVal === 'olası')) return false;
-    if (esl === 'kesin' && eVal !== 'kesin') return false;
-    if (esl === 'olasi' && eVal !== 'olası') return false;
-    if (esl === 'yok' && eVal !== 'yok' && eVal !== '') return false;
-    if (tur && String(r[C.tur] || '').toLocaleLowerCase('tr') !== tur.toLocaleLowerCase('tr')) return false;
-
+    if (d && r[C.ders] !== d) return false;
+    if (k && r[C.konu] !== k) return false;
+    const ev = String(r[C.eslesme]||'').toLocaleLowerCase('tr');
+    if (esl==='matched' && ev!=='kesin' && ev!=='olası') return false;
+    if (esl==='kesin' && ev!=='kesin') return false;
+    if (esl==='olasi' && ev!=='olası') return false;
+    if (esl==='yok' && ev!=='yok' && ev!=='') return false;
+    if (tur && String(r[C.tur]||'').toLocaleLowerCase('tr') !== tur.toLocaleLowerCase('tr')) return false;
     const h = state.history[r[C.id]];
-    if (durum === 'unsolved' && h && (h.dogru_sayisi > 0 || h.yanlis_sayisi > 0)) return false;
-    if (durum === 'due' && (!h || !h.sonraki_tekrar || h.sonraki_tekrar > today)) return false;
-    if (durum === 'wrong' && (!h || !(h.yanlis_sayisi > 0))) return false;
-    if (durum === 'fav' && (!h || !h.favori)) return false;
-    if (durum === 'repeat' && !(Number(r[C.grupSayi]) >= 2)) return false;
-
+    if (dur==='unsolved' && h && ((h.dogru_sayisi||0)+(h.yanlis_sayisi||0)>0)) return false;
+    if (dur==='due' && (!h || !h.sonraki_tekrar || h.sonraki_tekrar > today)) return false;
+    if (dur==='wrong' && (!h || !(h.yanlis_sayisi>0))) return false;
+    if (dur==='fav' && (!h || !h.favori)) return false;
+    if (dur==='repeat' && !(Number(r[C.grupSayi])>=2)) return false;
     if (q) {
-      const hay = `${r[C.id]} ${r[C.soru]} ${r[C.siklar]} ${r[C.konu]} ${r[C.not]} ${r[C.aciklama]} ${r[C.kaynak]}`.toLocaleLowerCase('tr');
+      const hay = `${r[C.id]} ${r[C.soru]} ${r[C.siklar]} ${r[C.konu]} ${r[C.not]} ${r[C.aciklama]} ${h?.kisisel_not||''}`.toLocaleLowerCase('tr');
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  if (unique) {
+  if (uniq) {
     const seen = new Set();
     list = list.filter((r) => {
       const g = r[C.grup];
@@ -866,552 +639,336 @@ function applyFilters() {
       return true;
     });
   }
-
-  if (shuffle) {
+  if (shuf) {
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [list[i], list[j]] = [list[j], list[i]];
     }
   }
-
   state.filtered = list;
   state.idx = 0;
-  $('matchCounter').textContent = `${list.length.toLocaleString('tr-TR')} soru`;
-  updateChips();
-  renderView();
+  $('subInfo').textContent = `${list.length.toLocaleString('tr-TR')} soru`;
+  render();
 }
 
-function parseOptions(raw) {
-  if (!raw || typeof raw !== 'string') return [];
-  const text = raw.trim();
-  if (!text) return [];
-  const regex = /(?:^|[\n\r|]|\s{1,})([A-Ea-e])[).:\-]\s+/g;
-  const matches = [...text.matchAll(regex)];
-  if (matches.length < 2) return [];
-  const opts = [];
-  for (let i = 0; i < matches.length; i++) {
-    const start = matches[i].index + matches[i][0].length;
-    const end = i + 1 < matches.length ? matches[i + 1].index : text.length;
-    const key = matches[i][1].toUpperCase();
-    const val = text.slice(start, end).replace(/\|\s*$/, '').trim();
-    if (val) opts.push({ key, val });
+function parseOpts(raw) {
+  if (!raw) return [];
+  const re = /(?:^|[\n\r|]|\s{1,})([A-Ea-e])[).:\-]\s+/g;
+  const ms = [...String(raw).matchAll(re)];
+  if (ms.length < 2) return [];
+  const out = [];
+  for (let i = 0; i < ms.length; i++) {
+    const s = ms[i].index + ms[i][0].length;
+    const e = i + 1 < ms.length ? ms[i+1].index : raw.length;
+    const t = raw.slice(s, e).replace(/\|\s*$/, '').trim();
+    if (t) out.push({ key: ms[i][1].toUpperCase(), val: t });
   }
-  return opts;
+  return out;
 }
-
-function extractLetter(val) {
-  const s = String(val || '').trim();
-  const m = s.match(/^([A-Ea-e])(?:\b|[).:\s]|$)/);
-  return m ? m[1].toUpperCase() : null;
-}
-
-function extractCorrectLetter(r) {
-  for (const c of [r[C.cevapPdf], r[C.cevap], r[C.isaretli]]) {
-    const l = extractLetter(c);
-    if (l) return l;
-  }
+const letterOf = (v) => { const m = String(v||'').trim().match(/^([A-Ea-e])(?:\b|[).:\s]|$)/); return m ? m[1].toUpperCase() : null; };
+const rightKey = (r) => [r[C.cevapPdf], r[C.cevap], r[C.isaretli]].map(letterOf).find(Boolean) || null;
+function conflictMsg(r) {
+  const p = letterOf(r[C.cevapPdf]), s = letterOf(r[C.cevap] || r[C.isaretli]);
+  if (p && s && p !== s) return `Kaynak: ${s} · Konu PDF: ${p}`;
   return null;
 }
-
-function hasConflict(r) {
-  const cPdf = extractLetter(r[C.cevapPdf]);
-  const cSrc = extractLetter(r[C.cevap] || r[C.isaretli]);
-  if (cPdf && cSrc && cPdf !== cSrc) return `Kaynakta ${cSrc}, Konu PDF'inde ${cPdf} görünüyor.`;
-  const st = String(r[C.cDurum] || '').toLocaleLowerCase('tr');
-  if (st.includes('çeliş') || st.includes('fark')) return r[C.aciklama] || 'Kaynak ve PDF arasında fark var.';
-  return null;
+function pdfLinks(r) {
+  const pre = state.meta?.drive_url?.prefix || 'https://drive.google.com/file/d/';
+  const suf = state.meta?.drive_url?.suffix || '/view';
+  const a = [];
+  if (r[C.konuId]) a.push(`<a href="${pre}${encodeURIComponent(r[C.konuId])}${suf}" target="_blank" rel="noopener">Konu PDF${r[C.sayfa]?` (${esc(r[C.sayfa])})`:''}</a>`);
+  if (r[C.kId]) a.push(`<a href="${pre}${encodeURIComponent(r[C.kId])}${suf}" target="_blank" rel="noopener">Çıkmış PDF${r[C.kSayfa]?` (s.${esc(r[C.kSayfa])})`:''}</a>`);
+  return a.join('');
+}
+function ansRows(r, h) {
+  const rows = [];
+  if (r[C.cevapPdf]) rows.push(['Konu PDF Cevabı', r[C.cevapPdf]]);
+  if (r[C.cevap] && r[C.cevap] !== r[C.cevapPdf]) rows.push(['Cevap', r[C.cevap]]);
+  if (r[C.isaretli]) rows.push(['İşaretli', r[C.isaretli]]);
+  if (r[C.aciklama]) rows.push(['Açıklama', r[C.aciklama]]);
+  if (r[C.not]) rows.push(['Not', r[C.not]]);
+  if (h?.kisisel_not) rows.push(['Kişisel Notun', h.kisisel_not]);
+  return rows;
 }
 
-function buildPdfLinksHtml(r) {
-  const prefix = state.meta?.drive_url?.prefix || 'https://drive.google.com/file/d/';
-  const suffix = state.meta?.drive_url?.suffix || '/view';
-  const parts = [];
-  if (r[C.konuId]) {
-    parts.push(`<a class="pdf-link" href="${prefix}${encodeURIComponent(r[C.konuId])}${suffix}" target="_blank" rel="noopener">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-      <span>Konu: ${esc(r[C.konu] || 'PDF')}${r[C.sayfa] ? ` · s.${esc(r[C.sayfa])}` : ''}</span>
-    </a>`);
-  } else if (r[C.konu]) {
-    parts.push(`<span class="tag">${esc(r[C.konu])}</span>`);
-  }
-  if (r[C.kId]) {
-    parts.push(`<a class="pdf-link subtle" href="${prefix}${encodeURIComponent(r[C.kId])}${suffix}" target="_blank" rel="noopener">
-      <span>Çıkmış: ${esc(r[C.kaynak] || 'PDF')}${r[C.kSayfa] ? ` · s.${esc(r[C.kSayfa])}` : ''}</span>
-      <svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M7 17 17 7M7 7h10v10"/></svg>
-    </a>`);
-  } else if (r[C.kaynak]) {
-    parts.push(`<span style="font-size:12px;color:var(--text-muted);">${esc(r[C.kaynak])}${r[C.kSayfa] ? ` · s.${esc(r[C.kSayfa])}` : ''}</span>`);
-  }
-  return parts.length ? parts.join('') : `<span style="font-size:12px;color:var(--text-muted);">PDF bağlantısı yok</span>`;
-}
-
-function buildAnswerSections(r, h) {
-  const sections = [];
-  if (r[C.cevapPdf]) sections.push({ lbl: 'Konu PDF Cevabı', val: r[C.cevapPdf] });
-  if (r[C.cevap] && r[C.cevap] !== r[C.cevapPdf]) sections.push({ lbl: 'Cevap (Şık)', val: r[C.cevap] });
-  if (r[C.isaretli]) sections.push({ lbl: 'Kaynakta İşaretli', val: r[C.isaretli] });
-  if (r[C.aciklama]) sections.push({ lbl: 'Açıklama', val: r[C.aciklama] });
-  if (r[C.not]) sections.push({ lbl: 'Not', val: r[C.not] });
-  if (h?.kisisel_not) sections.push({ lbl: 'Kişisel Notun', val: h.kisisel_not });
-  return sections;
-}
-
-function renderView() {
+function render() {
   const isScan = state.mode === 'scan';
-  $('modeQuiz').classList.toggle('active', !isScan);
-  $('modeScan').classList.toggle('active', isScan);
-  $('scanExtras').style.display = isScan ? 'flex' : 'none';
-  $('cardArea').style.display = isScan ? 'none' : 'block';
-  $('scanArea').style.display = isScan ? 'block' : 'none';
-  $('kbdHint').style.display = isScan ? 'none' : 'block';
+  $('mQuiz').classList.toggle('active', !isScan);
+  $('mScan').classList.toggle('active', isScan);
+  $('grpWrap').style.display = isScan ? 'inline-flex' : 'none';
+  $('quizView').style.display = isScan ? 'none' : 'block';
+  $('scanView').style.display = isScan ? 'block' : 'none';
+  $('footBar').style.display = (!isScan && state.filtered.length) ? 'block' : 'none';
 
-  if (!state.rows.length) {
-    $('studyDock').style.display = 'none';
-    $('cardArea').style.display = 'block';
-    $('scanArea').style.display = 'none';
-    $('cardArea').innerHTML = `
-      <div class="empty-state">
-        <h3>Bağlantı Bekleniyor</h3>
-        <p>Sağ üstteki Ayarlar simgesinden Apps Script URL'ini ve API Token şifreni girerek 14.048 soruyu cihazına indir.</p>
-        <button class="primary" onclick="openSettings()">Ayarları Aç</button>
-      </div>`;
+  if (!state.rows.length || !state.filtered.length) {
+    $('footBar').style.display = 'none';
+    $('quizView').style.display = 'block';
+    $('scanView').style.display = 'none';
+    $('quizView').innerHTML = `<div class="empty"><strong>${!state.rows.length ? 'Bağlantı yok' : 'Soru bulunamadı'}</strong><p>${!state.rows.length ? 'Ayarlar’dan API bilgilerini gir.' : 'Filtreleri değiştirmeyi dene.'}</p>${!state.rows.length ? '<button class="primary" onclick="openSettings()">Ayarlar</button>' : '<button onclick="resetF()">Sıfırla</button>'}</div>`;
     return;
   }
-
-  if (!state.filtered.length) {
-    $('studyDock').style.display = 'none';
-    $('cardArea').style.display = 'block';
-    $('scanArea').style.display = 'none';
-    $('cardArea').innerHTML = `
-      <div class="empty-state">
-        <h3>Eşleşen Soru Yok</h3>
-        <p>Seçtiğin filtre veya arama kriterlerine uyan soru bulunamadı.</p>
-        <button onclick="resetFilters()">Filtreleri Sıfırla</button>
-      </div>`;
-    return;
-  }
-
-  if (isScan) {
-    $('studyDock').style.display = 'none';
-    renderScanFeed();
-  } else {
-    renderCard();
-  }
+  if (isScan) renderScan();
+  else renderQuiz();
 }
 
-function renderCard() {
-  $('studyDock').style.display = 'block';
-  const area = $('cardArea');
+function renderQuiz() {
   const r = state.filtered[state.idx];
-  state.revealed = false;
-  state.selectedOpt = null;
-  state.cardStart = Date.now();
-
+  state.revealed = false; state.selected = null; state.t0 = Date.now();
   const h = state.history[r[C.id]] || {};
-  const opts = parseOptions(r[C.siklar]);
-  const isTest = opts.length >= 2;
-  const esl = String(r[C.eslesme] || 'yok').toLocaleLowerCase('tr');
-  const eslCls = esl === 'kesin' ? 'kesin' : (esl === 'olası' ? 'olasi' : '');
-  const repeatN = Number(r[C.grupSayi]) || 1;
-  const conflict = hasConflict(r);
-  const pct = ((state.idx + 1) / state.filtered.length) * 100;
-  const sections = buildAnswerSections(r, h);
+  const opts = parseOpts(r[C.siklar]);
+  const cMsg = conflictMsg(r);
+  const rows = ansRows(r, h);
+  const rep = Number(r[C.grupSayi]) || 1;
 
-  area.innerHTML = `
-    <div class="session-track"><div class="session-fill" style="width:${pct}%"></div></div>
-    <div class="card-body">
-      <div class="card-top">
-        <div class="card-meta">
-          <span class="pill-course">${esc(r[C.ders])}</span>
-          <span class="sep">·</span><span>${esc(r[C.id])}</span>
-          ${r[C.yil] ? `<span class="sep">·</span><span>${esc(r[C.yil])} ${esc(r[C.sinav] || '')}</span>` : ''}
-          ${esl !== 'yok' ? `<span class="tag ${eslCls}">${esc(r[C.eslesme])}</span>` : ''}
-          ${repeatN > 1 ? `<span class="tag repeat">${repeatN}×</span>` : ''}
-          ${conflict ? `<span class="tag conflict">Fark var</span>` : ''}
-          ${(h.dogru_sayisi || h.yanlis_sayisi) ? `<span class="tag">${h.dogru_sayisi || 0}D · ${h.yanlis_sayisi || 0}Y</span>` : ''}
-        </div>
-        <div class="card-right">
-          <button class="icon-btn" id="btnFav" title="Favori (F)" style="width:32px;height:32px;color:${h.favori ? 'var(--warn)' : 'var(--text-muted)'}">
-            <svg class="ic" viewBox="0 0 24 24" style="${h.favori ? 'fill:var(--warn);stroke:var(--warn);' : ''}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </button>
-          <button class="counter-btn" id="btnJump" title="Soruya git">${state.idx + 1} / ${state.filtered.length}</button>
-        </div>
+  $('quizView').innerHTML = `
+    <div class="meta">
+      <div class="meta-left">
+        <strong>${esc(r[C.ders])}</strong>
+        <span class="pill">${esc(r[C.id])}</span>
+        ${r[C.yil] ? `<span class="pill">${esc(r[C.yil])} ${esc(r[C.sinav]||'')}</span>` : ''}
+        ${rep > 1 ? `<span class="pill">${rep}×</span>` : ''}
+        ${cMsg ? `<span class="pill err">${esc(cMsg)}</span>` : ''}
       </div>
-
-      <div class="q-text">${esc(r[C.soru])}</div>
-
-      ${isTest ? `
-        <div class="options" id="optList">
-          ${opts.map((o) => `
-            <button class="opt-row clickable" data-key="${o.key}">
-              <span class="opt-key">${o.key}</span>
-              <span>${esc(o.val)}</span>
-            </button>
-          `).join('')}
-        </div>
-      ` : (r[C.siklar] ? `<div class="q-text" style="font-size:14.5px;color:var(--text-dim);">${esc(r[C.siklar])}</div>` : '')}
-
-      <div class="mid-actions">
-        <button id="btnReveal" class="primary">${isTest ? 'Cevabı Kontrol Et' : 'Cevabı Göster'}</button>
-        <button id="btnToggleNote" class="ghost">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span>Not${h.kisisel_not ? ' (1)' : ''}</span>
-        </button>
-      </div>
-
-      <div id="answerBox" class="answer-box">
-        ${sections.length
-          ? sections.map((s) => `<div class="ans-section"><div class="ans-lbl">${esc(s.lbl)}</div><div class="ans-val">${esc(s.val)}</div></div>`).join('')
-          : `<div class="ans-section"><div class="ans-val" style="color:var(--text-dim);">Bu soru için kayıtlı cevap veya not bulunmuyor.</div></div>`}
-        ${conflict ? `<div class="conflict-banner">⚠️ ${esc(conflict)}</div>` : ''}
-      </div>
-
-      <div id="noteArea" class="note-area">
-        <textarea id="txtNote" placeholder="Bu soru için kendi notunu ekle...">${esc(h.kisisel_not || '')}</textarea>
-        <button id="btnSaveNote">Notu Kaydet</button>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button class="plain" id="favBtn" style="color:${h.favori?'var(--warn)':'var(--muted)'}">${h.favori?'★ Favori':'☆ Favori'}</button>
+        <button class="plain" id="jumpBtn">${state.idx+1} / ${state.filtered.length}</button>
       </div>
     </div>
-
-    <div class="card-footer">
-      <div class="pdf-links">${buildPdfLinksHtml(r)}</div>
+    <div class="q">${esc(r[C.soru])}</div>
+    ${opts.length >= 2 ? `<div class="opts">${opts.map((o)=>`<button class="opt" data-k="${o.key}"><strong>${o.key})</strong><span>${esc(o.val)}</span></button>`).join('')}</div>` : (r[C.siklar] ? `<div class="q" style="font-size:14px;color:var(--muted);">${esc(r[C.siklar])}</div>` : '')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="primary" id="revBtn">Cevabı Göster</button>
+      <button id="noteBtn">Not${h.kisisel_not?' (var)':''}</button>
     </div>
+    <div class="ans ${cMsg?'err-line':'ok-line'}" id="ansBox">
+      ${rows.length ? rows.map(([l,v])=>`<div class="ans-row"><div class="ans-lbl">${esc(l)}</div><div class="ans-txt">${esc(v)}</div></div>`).join('') : '<div class="ans-txt" style="color:var(--muted);">Kayıtlı cevap yok.</div>'}
+    </div>
+    <div class="note-box ${h.kisisel_not?'open':''}" id="noteBox">
+      <textarea id="nTxt" placeholder="Kendi notunu yaz...">${esc(h.kisisel_not||'')}</textarea>
+      <button id="saveNBtn">Notu Kaydet</button>
+    </div>
+    <div class="links">${pdfLinks(r)}</div>
   `;
 
-  $('dockPrev').disabled = state.idx === 0;
-  $('dockNext').disabled = state.idx >= state.filtered.length - 1;
+  $('prevBtn').disabled = state.idx === 0;
+  $('nextBtn').disabled = state.idx >= state.filtered.length - 1;
 
-  area.querySelectorAll('.opt-row.clickable').forEach((btn) => { btn.onclick = () => selectOption(btn.dataset.key); });
-  $('btnReveal').onclick = revealAnswer;
-  $('btnFav').onclick = () => toggleFav(r[C.id]);
-  $('btnToggleNote').onclick = () => $('noteArea').classList.toggle('open');
-  $('btnSaveNote').onclick = () => saveNote(r[C.id], $('txtNote').value.trim());
-  $('btnJump').onclick = () => {
-    $('jumpLabel').textContent = `Soru numarası (1 – ${state.filtered.length})`;
-    $('inpJump').max = state.filtered.length;
-    $('inpJump').value = state.idx + 1;
-    openModal('modalJump');
-    setTimeout(() => $('inpJump').select(), 50);
+  $('quizView').querySelectorAll('.opt').forEach((b) => {
+    b.onclick = () => {
+      state.selected = b.dataset.k;
+      $('quizView').querySelectorAll('.opt').forEach((x) => x.classList.toggle('sel', x === b));
+      if (state.revealed) markOpts();
+    };
+  });
+  $('revBtn').onclick = () => {
+    state.revealed = !state.revealed;
+    $('ansBox').classList.toggle('open', state.revealed);
+    if (state.revealed) markOpts();
+  };
+  $('noteBtn').onclick = () => $('noteBox').classList.toggle('open');
+  $('saveNBtn').onclick = () => saveNote(r[C.id], $('nTxt').value.trim());
+  $('favBtn').onclick = () => toggleFav(r[C.id]);
+  $('jumpBtn').onclick = () => {
+    $('jumpLbl').textContent = `1 – ${state.filtered.length}`;
+    $('iJump').max = state.filtered.length;
+    $('iJump').value = state.idx + 1;
+    openDlg('dlgJump');
   };
 }
 
-// === Scan / Overview Mode (All answers & notes open) ===
-function renderScanFeed() {
-  const MAX_RENDER = 150;
-  const list = state.filtered;
-  const slice = list.slice(0, MAX_RENDER);
-  const correctLetterOf = (r) => extractCorrectLetter(r);
+function markOpts() {
+  const rk = rightKey(state.filtered[state.idx]);
+  $('quizView').querySelectorAll('.opt').forEach((b) => {
+    b.classList.remove('right', 'wrong');
+    if (rk && b.dataset.k === rk) b.classList.add('right');
+    else if (state.selected && rk && b.dataset.k === state.selected && state.selected !== rk) b.classList.add('wrong');
+  });
+}
 
-  const renderItem = (r) => {
+function renderScan() {
+  const LIM = 150;
+  const slice = state.filtered.slice(0, LIM);
+  const itemHtml = (r) => {
     const h = state.history[r[C.id]] || {};
-    const opts = parseOptions(r[C.siklar]);
-    const rightLetter = correctLetterOf(r);
-    const repeatN = Number(r[C.grupSayi]) || 1;
-    const conflict = hasConflict(r);
-    const sections = buildAnswerSections(r, h);
-
+    const opts = parseOpts(r[C.siklar]);
+    const rk = rightKey(r);
+    const cMsg = conflictMsg(r);
+    const rows = ansRows(r, h);
     return `
-      <div class="feed-item">
-        <div class="card-top" style="margin-bottom:10px;">
-          <div class="card-meta">
-            <span class="pill-course">${esc(r[C.id])}</span>
-            ${r[C.yil] ? `<span>${esc(r[C.yil])} ${esc(r[C.sinav] || '')}</span>` : ''}
-            ${repeatN > 1 ? `<span class="tag repeat">${repeatN}× çıkmış</span>` : ''}
-            ${conflict ? `<span class="tag conflict">Fark var</span>` : ''}
+      <div class="scan-card">
+        <div class="meta" style="margin-bottom:10px;padding-bottom:8px;">
+          <div class="meta-left">
+            <strong>${esc(r[C.id])}</strong>
+            ${r[C.yil]?`<span>${esc(r[C.yil])} ${esc(r[C.sinav]||'')}</span>`:''}
+            ${Number(r[C.grupSayi])>1?`<span class="pill">${r[C.grupSayi]}×</span>`:''}
+            ${cMsg?`<span class="pill err">${esc(cMsg)}</span>`:''}
           </div>
-          <button class="icon-btn" style="width:30px;height:30px;color:${h.favori ? 'var(--warn)' : 'var(--text-muted)'}" onclick="toggleFav('${esc(r[C.id])}', true)" title="Favori">
-            <svg class="ic" viewBox="0 0 24 24" style="${h.favori ? 'fill:var(--warn);stroke:var(--warn);' : ''}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </button>
+          <button class="plain" style="color:${h.favori?'var(--warn)':'var(--muted)'}" onclick="toggleFav('${esc(r[C.id])}',true)">${h.favori?'★':'☆'}</button>
         </div>
-
-        <div class="q-text" style="font-size:15.5px;margin-bottom:12px;">${esc(r[C.soru])}</div>
-
-        ${opts.length >= 2 ? `
-          <div class="options" style="margin-bottom:10px;gap:6px;">
-            ${opts.map((o) => `
-              <div class="opt-row static ${rightLetter === o.key ? 'correct' : ''}" style="padding:9px 12px;font-size:13.5px;">
-                <span class="opt-key" style="width:22px;height:22px;font-size:11px;">${o.key}</span>
-                <span>${esc(o.val)}</span>
-              </div>
-            `).join('')}
-          </div>
-        ` : (r[C.siklar] ? `<div style="font-size:13.5px;color:var(--text-dim);margin-bottom:10px;white-space:pre-wrap;">${esc(r[C.siklar])}</div>` : '')}
-
-        <div class="feed-ans ${conflict ? 'warn-border' : ''}">
-          ${sections.length
-            ? sections.map((s) => `<div class="ans-section" style="margin-top:6px;padding-top:6px;"><div class="ans-lbl">${esc(s.lbl)}</div><div class="ans-val" style="font-size:13.5px;">${esc(s.val)}</div></div>`).join('')
-            : `<div style="color:var(--text-dim);font-size:13px;">Kayıtlı cevap veya not yok.</div>`}
-          ${conflict ? `<div class="conflict-banner" style="margin-top:8px;">⚠️ ${esc(conflict)}</div>` : ''}
+        <div class="q" style="font-size:15px;margin-bottom:10px;">${esc(r[C.soru])}</div>
+        ${opts.length>=2?`<div class="opts" style="margin-bottom:8px;">${opts.map((o)=>`<div class="opt ${rk===o.key?'right':''}" style="cursor:default;padding:7px 10px;font-size:13.5px;"><strong>${o.key})</strong><span>${esc(o.val)}</span></div>`).join('')}</div>`:''}
+        <div class="ans open ${cMsg?'err-line':'ok-line'}" style="margin-top:8px;">
+          ${rows.length?rows.map(([l,v])=>`<div class="ans-row"><div class="ans-lbl">${esc(l)}</div><div class="ans-txt">${esc(v)}</div></div>`).join(''):'<div class="ans-txt" style="color:var(--muted);">Cevap yok.</div>'}
         </div>
-
-        <div class="feed-foot">
-          <div class="pdf-links">${buildPdfLinksHtml(r)}</div>
+        <div class="scan-note-inline">
+          <textarea id="sn_${esc(r[C.id])}" placeholder="Not ekle...">${esc(h.kisisel_not||'')}</textarea>
+          <button onclick="saveNote('${esc(r[C.id])}', document.getElementById('sn_${esc(r[C.id])}').value.trim())">Kaydet</button>
         </div>
+        <div class="links" style="margin-top:10px;padding-top:8px;">${pdfLinks(r)}</div>
       </div>
     `;
   };
 
   let html = '';
-  if (state.groupByPdf) {
-    const groups = new Map();
+  if (state.group) {
+    const map = new Map();
     slice.forEach((r) => {
-      const key = r[C.konu] || 'Konu PDF Eşleşmesi Yok';
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(r);
+      const k = r[C.konu] || 'Konusuz';
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(r);
     });
-    groups.forEach((items, title) => {
-      const sample = items[0];
-      const prefix = state.meta?.drive_url?.prefix || 'https://drive.google.com/file/d/';
-      const suffix = state.meta?.drive_url?.suffix || '/view';
-      html += `
-        <div class="feed-group">
-          <div class="feed-group-hdr">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:14px;">${esc(title)}</strong>
-              <span class="tag">${items.length} soru</span>
-            </div>
-            ${sample[C.konuId] ? `<a class="pdf-link" href="${prefix}${encodeURIComponent(sample[C.konuId])}${suffix}" target="_blank" rel="noopener">Konu PDF'ini Aç ↗</a>` : ''}
-          </div>
-          ${items.map(renderItem).join('')}
-        </div>
-      `;
+    map.forEach((arr, title) => {
+      const pre = state.meta?.drive_url?.prefix || 'https://drive.google.com/file/d/';
+      const suf = state.meta?.drive_url?.suffix || '/view';
+      const kid = arr[0][C.konuId];
+      html += `<div class="grp-hdr"><span>${esc(title)} (${arr.length})</span>${kid?`<a href="${pre}${encodeURIComponent(kid)}${suf}" target="_blank" rel="noopener" style="font-size:12px;color:var(--muted);">PDF aç</a>`:''}</div>` + arr.map(itemHtml).join('');
     });
   } else {
-    html = slice.map(renderItem).join('');
+    html = slice.map(itemHtml).join('');
   }
-
-  if (list.length > MAX_RENDER) {
-    html += `<div class="empty-state" style="padding:24px;">Performans için ilk <b>${MAX_RENDER}</b> soru gösteriliyor. Ders veya Konu PDF seçerek tümünü görebilirsin.</div>`;
-  }
-  $('scanArea').innerHTML = html;
+  if (state.filtered.length > LIM) html += `<div class="empty">İlk ${LIM} soru gösteriliyor; daraltmak için ders veya konu seç.</div>`;
+  $('scanView').innerHTML = html;
 }
 
-function selectOption(key) {
-  state.selectedOpt = key;
-  document.querySelectorAll('.opt-row.clickable').forEach((b) => { b.classList.toggle('selected', b.dataset.key === key); });
-  if (state.revealed) highlightCorrect();
-}
-
-function highlightCorrect() {
-  const r = state.filtered[state.idx];
-  const correct = extractCorrectLetter(r);
-  document.querySelectorAll('.opt-row.clickable').forEach((b) => {
-    b.classList.remove('correct', 'wrong');
-    if (correct && b.dataset.key === correct) b.classList.add('correct');
-    else if (state.selectedOpt && b.dataset.key === state.selectedOpt && correct && state.selectedOpt !== correct) b.classList.add('wrong');
-  });
-}
-
-function revealAnswer() {
-  if (!state.filtered.length || state.mode !== 'quiz') return;
-  state.revealed = !state.revealed;
-  $('answerBox').classList.toggle('open', state.revealed);
-  if (state.revealed) highlightCorrect();
-}
-
-function move(delta) {
-  const next = state.idx + delta;
-  if (next < 0 || next >= state.filtered.length) return;
-  state.idx = next;
-  renderCard();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-async function enqueueHistory(payload) {
-  const id = payload.soru_id;
-  const cur = state.history[id] || {
-    soru_id: id, son_cozum: '', dogru_sayisi: 0, yanlış_sayısı: 0, yanlis_sayisi: 0,
-    sonraki_tekrar: '', favori: false, kisisel_not: ''
-  };
-  cur.son_cozum = payload.tarih;
-  if (payload.durum === 'bildim') cur.dogru_sayisi = (cur.dogru_sayisi || 0) + 1;
-  if (payload.durum === 'bilemedim') cur.yanlis_sayisi = (cur.yanlis_sayisi || 0) + 1;
-  if (typeof payload.favori === 'boolean') cur.favori = payload.favori;
-  if (typeof payload.not === 'string') cur.kisisel_not = payload.not;
-
+async function pushHist(p) {
+  const id = p.soru_id;
+  const cur = state.history[id] || { soru_id:id, son_cozum:'', dogru_sayisi:0, yanlis_sayisi:0, sonraki_tekrar:'', favori:false, kisisel_not:'' };
+  cur.son_cozum = p.tarih;
+  if (p.durum === 'bildim') cur.dogru_sayisi = (cur.dogru_sayisi||0) + 1;
+  if (p.durum === 'bilemedim') cur.yanlis_sayisi = (cur.yanlis_sayisi||0) + 1;
+  if (typeof p.favori === 'boolean') cur.favori = p.favori;
+  if (typeof p.not === 'string') cur.kisisel_not = p.not;
   state.history[id] = cur;
-  state.pending.push(payload);
+  state.pending.push(p);
   await dbSet('history', state.history);
   await dbSet('pending', state.pending);
-  updateQueueBadge();
+  updHdr();
   flushQueue(true);
 }
 
-async function recordAttempt(durum) {
+async function rate(durum) {
   const r = state.filtered[state.idx];
   if (!r) return;
   const h = state.history[r[C.id]] || {};
-  const sure = Math.max(1, Math.round((Date.now() - state.cardStart) / 1000));
-  await enqueueHistory({
-    soru_id: r[C.id], durum, secilen_sik: state.selectedOpt || '',
-    sure_sn: sure, not: h.kisisel_not || '', favori: !!h.favori, tarih: new Date().toISOString()
+  await pushHist({
+    soru_id: r[C.id], durum, secilen_sik: state.selected || '',
+    sure_sn: Math.max(1, Math.round((Date.now() - state.t0)/1000)),
+    not: h.kisisel_not || '', favori: !!h.favori, tarih: new Date().toISOString()
   });
-  toast(durum === 'bildim' ? 'Bildim kaydedildi' : (durum === 'bilemedim' ? 'Bilemedim kaydedildi' : 'Tekrar listesine eklendi'));
-  if (state.idx < state.filtered.length - 1) move(1);
-  else renderCard();
+  toast(durum === 'bildim' ? 'Bildim' : (durum === 'bilemedim' ? 'Bilemedim' : 'Tekrar'));
+  if (state.idx < state.filtered.length - 1) { state.idx++; renderQuiz(); }
 }
 
-async function toggleFav(id, fromScan = false) {
+async function toggleFav(id, fromScan=false) {
   const h = state.history[id] || {};
-  const nextFav = !h.favori;
-  await enqueueHistory({
-    soru_id: id, durum: '', secilen_sik: '', sure_sn: 0,
-    not: h.kisisel_not || '', favori: nextFav, tarih: new Date().toISOString()
-  });
-  if (fromScan) renderScanFeed();
-  else renderCard();
-  toast(nextFav ? 'Favorilere eklendi' : 'Favoriden çıkarıldı');
+  const nf = !h.favori;
+  await pushHist({ soru_id:id, durum:'', secilen_sik:'', sure_sn:0, not:h.kisisel_not||'', favori:nf, tarih:new Date().toISOString() });
+  if (fromScan) renderScan(); else renderQuiz();
+  toast(nf ? 'Favoriye alındı' : 'Çıkarıldı');
 }
 
-async function saveNote(id, noteVal) {
+async function saveNote(id, txt) {
   const h = state.history[id] || {};
-  await enqueueHistory({
-    soru_id: id, durum: '', secilen_sik: '', sure_sn: 0,
-    not: noteVal, favori: !!h.favori, tarih: new Date().toISOString()
-  });
+  await pushHist({ soru_id:id, durum:'', secilen_sik:'', sure_sn:0, not:txt, favori:!!h.favori, tarih:new Date().toISOString() });
   toast('Not kaydedildi');
 }
 
-function exportAnki() {
-  if (!state.filtered.length) return toast('Dışa aktarılacak soru yok');
-  const clean = (s) => String(s || '').replace(/\t/g, ' ').replace(/\r?\n/g, '<br>');
-  const lines = state.filtered.map((r) => {
-    const front = clean(r[C.soru] + (r[C.siklar] ? '\n\n' + r[C.siklar] : ''));
-    const back = clean([r[C.cevapPdf], r[C.cevap], r[C.isaretli], r[C.aciklama], r[C.not]].filter(Boolean).join('\n'));
-    const tag = `${String(r[C.ders] || '').replace(/\s+/g, '_')} ${r[C.id]}`;
-    return `${front}\t${back}\t${tag}`;
-  });
-  const blob = new Blob([lines.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `anki_${$('fDers').value || 'tum_dersler'}_${state.filtered.length}.tsv`;
-  a.click();
-  toast(`${state.filtered.length} soru indirildi`);
+function resetF() {
+  $('fKonu').value=''; $('fEsl').value=''; $('fTur').value=''; $('fDur').value=''; $('fUniq').checked=true; $('fShuf').checked=false;
+  applyFilters();
 }
+function openDlg(id) { $(id).classList.add('open'); }
+function closeDlg(id) { $(id).classList.remove('open'); }
+function openSettings() { const c = cfg(); $('iUrl').value=c.url; $('iTok').value=c.tok; openDlg('dlgSettings'); }
 
-function renderStats() {
-  const body = $('statsBody');
-  const histVals = Object.values(state.history);
-  const solved = histVals.filter((h) => (h.dogru_sayisi || 0) + (h.yanlis_sayisi || 0) > 0).length;
-  const totalOk = histVals.reduce((s, h) => s + (h.dogru_sayisi || 0), 0);
-  const totalErr = histVals.reduce((s, h) => s + (h.yanlis_sayisi || 0), 0);
-  const favs = histVals.filter((h) => h.favori).length;
+document.querySelectorAll('.bg').forEach((d) => d.addEventListener('click', (e) => { if (e.target===d) d.classList.remove('open'); }));
 
-  let html = `
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-num" style="color:var(--text);">${solved}</div><div class="stat-lbl">Çözülen</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:var(--ok);">${totalOk}</div><div class="stat-lbl">Doğru</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:var(--err);">${totalErr}</div><div class="stat-lbl">Yanlış</div></div>
-      <div class="stat-box"><div class="stat-num" style="color:var(--warn);">${favs}</div><div class="stat-lbl">Favori</div></div>
-    </div>
-  `;
-  if (state.meta?.summary?.length) {
-    html += `<table><thead><tr><th>Ders</th><th class="num">Toplam</th><th class="num">Benzersiz</th><th class="num">Eşleşen</th></tr></thead><tbody>` +
-      state.meta.summary.map((s) => `<tr><td>${esc(s.ders)}</td><td class="num">${s.toplam_soru}</td><td class="num">${s.farkli_soru}</td><td class="num">${s.eslesen_soru}</td></tr>`).join('') +
-      `</tbody></table>`;
-  }
-  body.innerHTML = html;
-}
+$('mQuiz').onclick = () => { state.mode='quiz'; localStorage.setItem('mode','quiz'); render(); };
+$('mScan').onclick = () => { state.mode='scan'; localStorage.setItem('mode','scan'); render(); };
+$('fGroup').onchange = () => { state.group = $('fGroup').checked; renderScan(); };
 
-function openModal(id) { $(id).classList.add('open'); }
-function closeModal(id) { $(id).classList.remove('open'); }
-function openSettings() {
-  const { url, token } = getConfig();
-  $('inpUrl').value = url; $('inpToken').value = token;
-  openModal('modalSettings');
-}
-
-document.querySelectorAll('.modal-bg').forEach((bg) => {
-  bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
-});
-
-$('modeQuiz').onclick = () => { state.mode = 'quiz'; localStorage.setItem('study_mode', 'quiz'); renderView(); };
-$('modeScan').onclick = () => { state.mode = 'scan'; localStorage.setItem('study_mode', 'scan'); renderView(); };
-$('btnGroupByPdf').onclick = () => {
-  state.groupByPdf = !state.groupByPdf;
-  $('btnGroupByPdf').textContent = state.groupByPdf ? 'Konu PDF\'e Göre Grupla ✓' : 'Konu PDF\'e Göre Grupla';
-  renderScanFeed();
-};
-
+$('btnFilters').onclick = () => openDlg('dlgFilters');
+$('btnResetF').onclick = resetF;
 $('btnSettings').onclick = openSettings;
-$('btnStats').onclick = () => { renderStats(); openModal('modalStats'); };
-$('btnOpenFilters').onclick = () => openModal('modalFilters');
-$('btnResetFilters').onclick = resetFilters;
-$('btnSyncQueue').onclick = () => flushQueue(false);
-$('btnAnki').onclick = exportAnki;
-
-$('dockPrev').onclick = () => move(-1);
-$('dockNext').onclick = () => move(1);
-$('dockOk').onclick = () => recordAttempt('bildim');
-$('dockErr').onclick = () => recordAttempt('bilemedim');
-$('dockRep').onclick = () => recordAttempt('tekrar');
-
-$('btnDoJump').onclick = () => {
-  const v = parseInt($('inpJump').value, 10);
-  if (v >= 1 && v <= state.filtered.length) { state.idx = v - 1; renderCard(); closeModal('modalJump'); }
-};
-$('inpJump').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnDoJump').click(); });
-
-$('btnSaveConfig').onclick = () => {
-  localStorage.setItem('api_url', $('inpUrl').value.trim());
-  localStorage.setItem('api_token', $('inpToken').value.trim());
-  closeModal('modalSettings');
-  syncAll(false);
-};
-$('btnForceSync').onclick = () => { closeModal('modalSettings'); syncAll(true); };
-$('btnClearCache').onclick = async () => {
-  await dbClear();
-  state.rows = []; state.meta = null; state.history = {}; state.pending = [];
-  updateHeader(); applyFilters(); toast('Önbellek temizlendi');
+$('btnQueue').onclick = () => flushQueue(false);
+$('btnStats').onclick = () => {
+  const vals = Object.values(state.history);
+  const ok = vals.reduce((s,h)=>s+(h.dogru_sayisi||0),0);
+  const err = vals.reduce((s,h)=>s+(h.yanlis_sayisi||0),0);
+  const fav = vals.filter((h)=>h.favori).length;
+  let html = `<div style="display:flex;gap:16px;margin-bottom:10px;"><span>Çözülen: <b>${vals.length}</b></span><span style="color:var(--ok)">Doğru: <b>${ok}</b></span><span style="color:var(--err)">Yanlış: <b>${err}</b></span><span style="color:var(--warn)">Favori: <b>${fav}</b></span></div>`;
+  if (state.meta?.summary?.length) {
+    html += `<table><thead><tr><th>Ders</th><th class="n">Toplam</th><th class="n">Eşleşen</th></tr></thead><tbody>` +
+      state.meta.summary.map((s)=>`<tr><td>${esc(s.ders)}</td><td class="n">${s.toplam_soru}</td><td class="n">${s.eslesen_soru}</td></tr>`).join('') + '</tbody></table>';
+  }
+  $('statsBody').innerHTML = html;
+  openDlg('dlgStats');
 };
 
-$('fDers').onchange = () => { populateKonu(); applyFilters(); };
-['fKonu', 'fEslesme', 'fTur', 'fDurum', 'fUnique', 'fShuffle'].forEach((id) => { $(id).onchange = applyFilters; });
-let searchTimer;
-$('fSearch').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 160); };
+$('btnAnki').onclick = () => {
+  if (!state.filtered.length) return;
+  const cl = (s) => String(s||'').replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
+  const lines = state.filtered.map((r) => `${cl(r[C.soru]+(r[C.siklar]?'\n\n'+r[C.siklar]:''))}\t${cl([r[C.cevapPdf],r[C.cevap],r[C.aciklama],state.history[r[C.id]]?.kisisel_not].filter(Boolean).join('\n'))}\t${r[C.id]}`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type:'text/tab-separated-values;charset=utf-8' }));
+  a.download = `cikmis_${state.filtered.length}.tsv`;
+  a.click();
+};
 
-let touchX = 0, touchY = 0;
-$('cardArea').addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; touchY = e.changedTouches[0].screenY; }, { passive: true });
-$('cardArea').addEventListener('touchend', (e) => {
-  const dx = e.changedTouches[0].screenX - touchX, dy = e.changedTouches[0].screenY - touchY;
-  if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) move(1); else move(-1); }
-}, { passive: true });
+$('prevBtn').onclick = () => { if (state.idx>0) { state.idx--; renderQuiz(); } };
+$('nextBtn').onclick = () => { if (state.idx<state.filtered.length-1) { state.idx++; renderQuiz(); } };
+$('okBtn').onclick = () => rate('bildim');
+$('errBtn').onclick = () => rate('bilemedim');
+$('repBtn').onclick = () => rate('tekrar');
+
+$('doJump').onclick = () => {
+  const v = parseInt($('iJump').value, 10);
+  if (v>=1 && v<=state.filtered.length) { state.idx=v-1; renderQuiz(); closeDlg('dlgJump'); }
+};
+$('saveCfg').onclick = () => { localStorage.setItem('api_url',$('iUrl').value.trim()); localStorage.setItem('api_token',$('iTok').value.trim()); closeDlg('dlgSettings'); sync(false); };
+$('forceSync').onclick = () => { closeDlg('dlgSettings'); sync(true); };
+$('clearCache').onclick = async () => { await dbClear(); state.rows=[]; state.meta=null; state.history={}; state.pending=[]; updHdr(); applyFilters(); toast('Temizlendi'); };
+
+$('fDers').onchange = () => { fillKonu(); applyFilters(); };
+['fKonu','fEsl','fTur','fDur','fUniq','fShuf'].forEach((id)=> $(id).onchange = applyFilters);
+let st; $('fSearch').oninput = () => { clearTimeout(st); st = setTimeout(applyFilters, 150); };
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open')); return; }
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-  if (document.querySelector('.modal-bg.open') || state.mode !== 'quiz') return;
+  if (e.key === 'Escape') { document.querySelectorAll('.bg.open').forEach((d)=>d.classList.remove('open')); return; }
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if (document.querySelector('.bg.open') || state.mode!=='quiz') return;
   const k = e.key.toLowerCase();
-  if (k === ' ') { e.preventDefault(); revealAnswer(); }
-  else if (e.key === 'ArrowRight') move(1);
-  else if (e.key === 'ArrowLeft') move(-1);
-  else if (['1','2','3','4','5'].includes(k)) selectOption(['A','B','C','D','E'][Number(k)-1]);
-  else if (['a','b','c','d','e'].includes(k)) selectOption(k.toUpperCase());
-  else if (k === 'k') recordAttempt('bildim');
-  else if (k === 'y') recordAttempt('bilemedim');
-  else if (k === 't') recordAttempt('tekrar');
-  else if (k === 'f' && state.filtered[state.idx]) toggleFav(state.filtered[state.idx][C.id]);
+  if (k===' ') { e.preventDefault(); $('revBtn')?.click(); }
+  else if (k==='arrowright') $('nextBtn')?.click();
+  else if (k==='arrowleft') $('prevBtn')?.click();
+  else if (k==='k') rate('bildim');
+  else if (k==='y') rate('bilemedim');
+  else if (k==='t') rate('tekrar');
+  else if (k==='f' && state.filtered[state.idx]) toggleFav(state.filtered[state.idx][C.id]);
 });
 
-window.addEventListener('online', () => { updateHeader(); flushQueue(false); });
-window.addEventListener('offline', updateHeader);
+window.addEventListener('online', () => { updHdr(); flushQueue(false); });
+window.addEventListener('offline', updHdr);
 
 (async function init() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   state.meta = await dbGet('meta');
   state.rows = (await dbGet('rows')) || [];
   state.history = (await dbGet('history')) || {};
   state.pending = (await dbGet('pending')) || [];
-
-  if (state.rows.length) {
-    populateDers();
-    applyFilters();
-    updateHeader();
-    if (navigator.onLine && getConfig().url) syncAll(false);
-  } else if (getConfig().url) {
-    syncAll(false);
-  } else {
-    updateHeader();
-  }
+  if (state.rows.length) { fillDers(); applyFilters(); updHdr(); if (navigator.onLine && cfg().url) sync(false); }
+  else if (cfg().url) sync(false);
+  else updHdr();
 })();
 </script>
 </body>
